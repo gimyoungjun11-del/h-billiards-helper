@@ -1,0 +1,2160 @@
+-- [H 너희당구장 헬퍼 · 퍼플 글래스 + 캐릭터 프로필 로고 버전]
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LP = Players.LocalPlayer
+
+-- 상단 로고 사진 설정
+-- 올려준 캐릭터 사진(image_889581.png)을 익스플로이터 workspace 폴더에 'h_avatar_logo.png'로 저장해 두면 자동 적용됩니다.
+-- 또는 로블록스 에셋 번호가 있다면 AssetId = "숫자" 형태로 입력하세요.
+local LOGO_CONFIG = {
+	AssetId = "",
+	CustomAssetFile = "h_avatar_logo.png",
+}
+
+-- 공용 마스터키 (모두 사용 가능, 9999일)
+local MASTER_KEY = "flower"
+local MASTER_DAYS = 9999
+
+-- 랜덤 발급 키 목록 (1일권 10개, 7일권 10개, 30일권 10개, 영구권 10개)
+local KEY_POOL = {
+	-- 1일권 (10개)
+	["H1D-8K4M-2P9X"] = { days = 1, label = "1일권" },
+	["H1D-5N7Q-3R6T"] = { days = 1, label = "1일권" },
+	["H1D-9W2L-7V4B"] = { days = 1, label = "1일권" },
+	["H1D-4C8J-6M1K"] = { days = 1, label = "1일권" },
+	["H1D-7Z3X-9N5P"] = { days = 1, label = "1일권" },
+	["H1D-2B6V-8C4L"] = { days = 1, label = "1일권" },
+	["H1D-6Q9R-1T7Y"] = { days = 1, label = "1일권" },
+	["H1D-3M5K-4J8N"] = { days = 1, label = "1일권" },
+	["H1D-8L2P-6X9Z"] = { days = 1, label = "1일권" },
+	["H1D-5V7B-2C4M"] = { days = 1, label = "1일권" },
+
+	-- 7일권 (10개)
+	["H7D-4K9R-6T2Y"] = { days = 7, label = "7일권" },
+	["H7D-8N3P-5X1Z"] = { days = 7, label = "7일권" },
+	["H7D-2B7V-9C4L"] = { days = 7, label = "7일권" },
+	["H7D-6M1J-3K8Q"] = { days = 7, label = "7일권" },
+	["H7D-9R5T-7Y2W"] = { days = 7, label = "7일권" },
+	["H7D-3X6Z-4N8P"] = { days = 7, label = "7일권" },
+	["H7D-7C1L-2B5V"] = { days = 7, label = "7일권" },
+	["H7D-5J9K-8M3Q"] = { days = 7, label = "7일권" },
+	["H7D-1T4Y-6W2R"] = { days = 7, label = "7일권" },
+	["H7D-8Z3N-5P7X"] = { days = 7, label = "7일권" },
+
+	-- 30일권 (10개)
+	["H30-9K2M-4P7X"] = { days = 30, label = "30일권" },
+	["H30-3N6Q-8R1T"] = { days = 30, label = "30일권" },
+	["H30-7W4L-2V9B"] = { days = 30, label = "30일권" },
+	["H30-5C8J-6M3K"] = { days = 30, label = "30일권" },
+	["H30-2Z7X-9N4P"] = { days = 30, label = "30일권" },
+	["H30-8B5V-1C6L"] = { days = 30, label = "30일권" },
+	["H30-4Q9R-7T2Y"] = { days = 30, label = "30일권" },
+	["H30-6M3K-8J5N"] = { days = 30, label = "30일권" },
+	["H30-1L7P-4X9Z"] = { days = 30, label = "30일권" },
+	["H30-9V2B-5C8M"] = { days = 30, label = "30일권" },
+
+	-- 영구권 (10개)
+	["HPM-7K3M-9P2X"] = { days = 99999, label = "영구권" },
+	["HPM-4N8Q-6R1T"] = { days = 99999, label = "영구권" },
+	["HPM-2W5L-8V7B"] = { days = 99999, label = "영구권" },
+	["HPM-9C6J-3M4K"] = { days = 99999, label = "영구권" },
+	["HPM-5Z1X-7N8P"] = { days = 99999, label = "영구권" },
+	["HPM-8B4V-2C9L"] = { days = 99999, label = "영구권" },
+	["HPM-3Q7R-5T6Y"] = { days = 99999, label = "영구권" },
+	["HPM-6M2K-9J1N"] = { days = 99999, label = "영구권" },
+	["HPM-1L8P-4X5Z"] = { days = 99999, label = "영구권" },
+	["HPM-9V3B-7C2M"] = { days = 99999, label = "영구권" },
+}
+
+local SAVE_FILE = "H_Billiards_Key.txt"
+
+local PURPLE_UI = {
+	bgTop = Color3.fromRGB(36, 22, 62),
+	bgBot = Color3.fromRGB(16, 10, 30),
+	card = Color3.fromRGB(30, 20, 52),
+	cardHover = Color3.fromRGB(40, 27, 68),
+	strokeIdle = Color3.fromRGB(82, 62, 125),
+	text = Color3.fromRGB(244, 240, 255),
+	sub = Color3.fromRGB(166, 152, 198),
+	emerald = Color3.fromRGB(28, 165, 118),
+	blue = Color3.fromRGB(42, 115, 215),
+	amber = Color3.fromRGB(198, 134, 28),
+	violet = Color3.fromRGB(146, 86, 238),
+	mint = Color3.fromRGB(72, 240, 175),
+}
+
+local function tween(obj, props, t)
+	TweenService:Create(obj, TweenInfo.new(t or 0.15, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), props):Play()
+end
+
+local function resolveLogoImage()
+	if type(LOGO_CONFIG.CustomAssetFile) == "string" and LOGO_CONFIG.CustomAssetFile ~= "" then
+		local fileExists = true
+		if type(isfile) == "function" then
+			local okEx, ex = pcall(isfile, LOGO_CONFIG.CustomAssetFile)
+			fileExists = (okEx and ex == true)
+		end
+		if fileExists and type(getcustomasset) == "function" then
+			local ok, asset = pcall(getcustomasset, LOGO_CONFIG.CustomAssetFile)
+			if ok and type(asset) == "string" and asset ~= "" then
+				return asset
+			end
+		end
+	end
+	if type(LOGO_CONFIG.AssetId) == "string" and LOGO_CONFIG.AssetId ~= "" then
+		local raw = LOGO_CONFIG.AssetId:gsub("^%s+", ""):gsub("%s+$", "")
+		if raw:match("^rbxassetid://") then
+			return raw
+		end
+		local digits = raw:match("%d+")
+		if digits then
+			return "rbxassetid://" .. digits
+		end
+	end
+	return nil
+end
+
+local RESOLVED_LOGO = resolveLogoImage()
+
+local function createBrandLogo(parent, x, y, size)
+	local holder = Instance.new("Frame")
+	holder.Size = UDim2.fromOffset(size, size)
+	holder.Position = UDim2.fromOffset(x, y)
+	holder.BackgroundColor3 = RESOLVED_LOGO and Color3.fromRGB(24, 16, 42) or Color3.fromRGB(248, 250, 252)
+	holder.BorderSizePixel = 0
+	holder.ClipsDescendants = true
+	holder.Parent = parent
+	Instance.new("UICorner", holder).CornerRadius = UDim.new(1, 0)
+
+	local ring = Instance.new("UIStroke", holder)
+	ring.Color = RESOLVED_LOGO and Color3.fromRGB(248, 250, 252) or Color3.fromRGB(168, 85, 247)
+	ring.Thickness = 1.6
+	ring.Transparency = 0.12
+
+	if RESOLVED_LOGO then
+		local img = Instance.new("ImageLabel")
+		img.Size = UDim2.fromScale(1, 1)
+		img.BackgroundTransparency = 1
+		img.BorderSizePixel = 0
+		img.ScaleType = Enum.ScaleType.Crop
+		img.Image = RESOLVED_LOGO
+		img.Parent = holder
+		Instance.new("UICorner", img).CornerRadius = UDim.new(1, 0)
+	else
+		local txt = Instance.new("TextLabel")
+		txt.Size = UDim2.fromScale(1, 1)
+		txt.BackgroundTransparency = 1
+		txt.Font = Enum.Font.GothamBlack
+		txt.TextSize = math.max(12, math.floor(size * 0.4))
+		txt.TextColor3 = Color3.fromRGB(24, 16, 42)
+		txt.Text = "H"
+		txt.Parent = holder
+	end
+
+	return holder
+end
+
+local function addPurpleBg(parent)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, PURPLE_UI.bgTop),
+		ColorSequenceKeypoint.new(1, PURPLE_UI.bgBot),
+	})
+	g.Rotation = 145
+	g.Parent = parent
+	return g
+end
+
+local function addNeonBorder(parent, thickness, transparency)
+	local s = Instance.new("UIStroke")
+	s.Thickness = thickness or 1.6
+	s.Transparency = transparency or 0.2
+	s.Parent = parent
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(72, 240, 175)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(168, 85, 247)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(56, 189, 248)),
+	})
+	g.Parent = s
+	return s
+end
+
+-- 커스텀 벡터 아이콘 생성 헬퍼
+local function createCueIcon(parent, col)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.fromOffset(38, 38)
+	box.Position = UDim2.fromOffset(12, 10)
+	box.BackgroundColor3 = Color3.fromRGB(45, 31, 74)
+	box.BorderSizePixel = 0
+	box.Parent = parent
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 9)
+
+	local shaft = Instance.new("Frame")
+	shaft.Size = UDim2.fromOffset(22, 4)
+	shaft.Position = UDim2.fromOffset(8, 17)
+	shaft.Rotation = -38
+	shaft.BackgroundColor3 = col or Color3.fromRGB(250, 204, 21)
+	shaft.BorderSizePixel = 0
+	shaft.Parent = box
+	Instance.new("UICorner", shaft).CornerRadius = UDim.new(1, 0)
+
+	local tip = Instance.new("Frame")
+	tip.Size = UDim2.fromOffset(5, 4)
+	tip.Position = UDim2.fromOffset(22, 8)
+	tip.Rotation = -38
+	tip.BackgroundColor3 = Color3.fromRGB(248, 250, 252)
+	tip.BorderSizePixel = 0
+	tip.Parent = box
+	Instance.new("UICorner", tip).CornerRadius = UDim.new(1, 0)
+	return box
+end
+
+local function createCrosshairIcon(parent, col)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.fromOffset(38, 38)
+	box.Position = UDim2.fromOffset(12, 10)
+	box.BackgroundColor3 = Color3.fromRGB(45, 31, 74)
+	box.BorderSizePixel = 0
+	box.Parent = parent
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 9)
+
+	local ring = Instance.new("Frame")
+	ring.Size = UDim2.fromOffset(22, 22)
+	ring.Position = UDim2.fromOffset(8, 8)
+	ring.BackgroundTransparency = 1
+	ring.BorderSizePixel = 0
+	ring.Parent = box
+	Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
+	local rs = Instance.new("UIStroke", ring)
+	rs.Color = col or Color3.fromRGB(192, 132, 252)
+	rs.Thickness = 2
+
+	local center = Instance.new("Frame")
+	center.Size = UDim2.fromOffset(5, 5)
+	center.Position = UDim2.fromOffset(16.5, 16.5)
+	center.BackgroundColor3 = col or Color3.fromRGB(192, 132, 252)
+	center.BorderSizePixel = 0
+	center.Parent = box
+	Instance.new("UICorner", center).CornerRadius = UDim.new(1, 0)
+
+	local hLine = Instance.new("Frame")
+	hLine.Size = UDim2.fromOffset(26, 2)
+	hLine.Position = UDim2.fromOffset(6, 18)
+	hLine.BackgroundColor3 = col or Color3.fromRGB(192, 132, 252)
+	hLine.BorderSizePixel = 0
+	hLine.Parent = box
+
+	local vLine = Instance.new("Frame")
+	vLine.Size = UDim2.fromOffset(2, 26)
+	vLine.Position = UDim2.fromOffset(18, 6)
+	vLine.BackgroundColor3 = col or Color3.fromRGB(192, 132, 252)
+	vLine.BorderSizePixel = 0
+	vLine.Parent = box
+	return box
+end
+
+local function createMagnifierIcon(parent, col)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.fromOffset(38, 38)
+	box.Position = UDim2.fromOffset(12, 8)
+	box.BackgroundColor3 = Color3.fromRGB(45, 31, 74)
+	box.BorderSizePixel = 0
+	box.Parent = parent
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 9)
+
+	local lens = Instance.new("Frame")
+	lens.Size = UDim2.fromOffset(16, 16)
+	lens.Position = UDim2.fromOffset(8, 7)
+	lens.BackgroundTransparency = 1
+	lens.BorderSizePixel = 0
+	lens.Parent = box
+	Instance.new("UICorner", lens).CornerRadius = UDim.new(1, 0)
+	local ls = Instance.new("UIStroke", lens)
+	ls.Color = col or Color3.fromRGB(74, 222, 128)
+	ls.Thickness = 2
+
+	local handle = Instance.new("Frame")
+	handle.Size = UDim2.fromOffset(10, 3)
+	handle.Position = UDim2.fromOffset(20, 23)
+	handle.Rotation = 45
+	handle.BackgroundColor3 = col or Color3.fromRGB(74, 222, 128)
+	handle.BorderSizePixel = 0
+	handle.Parent = box
+	Instance.new("UICorner", handle).CornerRadius = UDim.new(1, 0)
+	return box
+end
+
+local function createBallBadge(parent, numText, ballColor)
+	local outer = Instance.new("Frame")
+	outer.Size = UDim2.fromOffset(36, 36)
+	outer.Position = UDim2.fromOffset(12, 11)
+	outer.BackgroundColor3 = ballColor
+	outer.BorderSizePixel = 0
+	outer.Parent = parent
+	Instance.new("UICorner", outer).CornerRadius = UDim.new(1, 0)
+
+	local shine = Instance.new("Frame")
+	shine.Size = UDim2.fromOffset(10, 10)
+	shine.Position = UDim2.fromOffset(6, 5)
+	shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	shine.BackgroundTransparency = 0.55
+	shine.BorderSizePixel = 0
+	shine.Parent = outer
+	Instance.new("UICorner", shine).CornerRadius = UDim.new(1, 0)
+
+	local disc = Instance.new("Frame")
+	disc.Size = UDim2.fromOffset(16, 16)
+	disc.Position = UDim2.fromOffset(10, 10)
+	disc.BackgroundColor3 = Color3.fromRGB(248, 250, 252)
+	disc.BorderSizePixel = 0
+	disc.Parent = outer
+	Instance.new("UICorner", disc).CornerRadius = UDim.new(1, 0)
+
+	local nl = Instance.new("TextLabel")
+	nl.Size = UDim2.fromScale(1, 1)
+	nl.BackgroundTransparency = 1
+	nl.Font = Enum.Font.GothamBold
+	nl.TextSize = 10
+	nl.TextColor3 = Color3.fromRGB(24, 16, 42)
+	nl.Text = numText
+	nl.Parent = disc
+	return outer
+end
+
+local function normalizeKey(raw)
+	if type(raw) ~= "string" then return "" end
+	local cleaned = raw:gsub("^%s+", ""):gsub("%s+$", "")
+	if cleaned:lower() == MASTER_KEY:lower() then
+		return cleaned:lower()
+	end
+	return cleaned:upper()
+end
+
+local function validateKey(raw)
+	local k = normalizeKey(raw)
+	if k == "" then
+		return false, "키를 입력해 주세요."
+	end
+	if k == MASTER_KEY:lower() then
+		return true, ("마스터키 인증 완료 (%d일)"):format(MASTER_DAYS), MASTER_DAYS
+	end
+	local entry = KEY_POOL[k]
+	if not entry then
+		return false, "유효하지 않은 키입니다."
+	end
+	return true, ("%s 인증 완료 (%d일)"):format(entry.label, entry.days), entry.days
+end
+
+local function saveSavedKey(raw)
+	if type(writefile) == "function" then
+		pcall(writefile, SAVE_FILE, normalizeKey(raw))
+	end
+end
+
+local function loadSavedKey()
+	if type(isfile) == "function" and type(readfile) == "function" then
+		local ok, exists = pcall(isfile, SAVE_FILE)
+		if ok and exists then
+			local rok, content = pcall(readfile, SAVE_FILE)
+			if rok and type(content) == "string" and content ~= "" then
+				return content
+			end
+		end
+	end
+	return nil
+end
+
+local function waitForValidKey()
+	local saved = loadSavedKey()
+	if saved then
+		local okSaved, msgSaved, daysSaved = validateKey(saved)
+		if okSaved then
+			print(("[KEY] 저장된 키 자동 인증: %s"):format(msgSaved))
+			return true, daysSaved
+		end
+	end
+
+	local parentGui = nil
+	pcall(function() parentGui = LP:FindFirstChildOfClass("PlayerGui") end)
+	if not parentGui then parentGui = CoreGui end
+
+	local oldGate = parentGui:FindFirstChild("HBilliardsKeyGate")
+	if oldGate then oldGate:Destroy() end
+
+	local unlocked = false
+	local grantedDays = 0
+
+	local sg = Instance.new("ScreenGui")
+	sg.Name = "HBilliardsKeyGate"
+	sg.ResetOnSpawn = false
+	sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	sg.Parent = parentGui
+
+	local card = Instance.new("Frame")
+	card.Size = UDim2.fromOffset(356, 228)
+	card.Position = UDim2.new(0.5, -178, 0.5, -114)
+	card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	card.BackgroundTransparency = 0.04
+	card.BorderSizePixel = 0
+	card.Parent = sg
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 18)
+	addPurpleBg(card)
+	addNeonBorder(card, 1.6, 0.2)
+
+	createBrandLogo(card, 18, 16, 38)
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, -150, 0, 22)
+	title.Position = UDim2.fromOffset(64, 16)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 16
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextColor3 = PURPLE_UI.text
+	title.Text = "너희당구장 헬퍼"
+	title.Parent = card
+
+	local sub = Instance.new("TextLabel")
+	sub.Size = UDim2.new(1, -150, 0, 16)
+	sub.Position = UDim2.fromOffset(64, 38)
+	sub.BackgroundTransparency = 1
+	sub.Font = Enum.Font.GothamBold
+	sub.TextSize = 10
+	sub.TextXAlignment = Enum.TextXAlignment.Left
+	sub.TextColor3 = PURPLE_UI.sub
+	sub.Text = "H BILLIARDS · KEY GATE"
+	sub.Parent = card
+
+	local pill = Instance.new("Frame")
+	pill.Size = UDim2.fromOffset(74, 24)
+	pill.Position = UDim2.new(1, -92, 0, 22)
+	pill.BackgroundColor3 = PURPLE_UI.card
+	pill.BorderSizePixel = 0
+	pill.Parent = card
+	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+	local pillStr = Instance.new("UIStroke", pill)
+	pillStr.Color = PURPLE_UI.strokeIdle
+	pillStr.Thickness = 1
+	local pillTxt = Instance.new("TextLabel")
+	pillTxt.Size = UDim2.fromScale(1, 1)
+	pillTxt.BackgroundTransparency = 1
+	pillTxt.Font = Enum.Font.GothamBold
+	pillTxt.TextSize = 10
+	pillTxt.TextColor3 = PURPLE_UI.sub
+	pillTxt.Text = "● LOCKED"
+	pillTxt.Parent = pill
+
+	local boxWrap = Instance.new("Frame")
+	boxWrap.Size = UDim2.new(1, -36, 0, 42)
+	boxWrap.Position = UDim2.fromOffset(18, 72)
+	boxWrap.BackgroundColor3 = PURPLE_UI.card
+	boxWrap.BorderSizePixel = 0
+	boxWrap.Parent = card
+	Instance.new("UICorner", boxWrap).CornerRadius = UDim.new(0, 11)
+	local boxStr = Instance.new("UIStroke", boxWrap)
+	boxStr.Color = PURPLE_UI.strokeIdle
+	boxStr.Thickness = 1.2
+
+	local box = Instance.new("TextBox")
+	box.Size = UDim2.new(1, -20, 1, 0)
+	box.Position = UDim2.fromOffset(10, 0)
+	box.BackgroundTransparency = 1
+	box.Font = Enum.Font.Code
+	box.TextSize = 13
+	box.TextColor3 = PURPLE_UI.text
+	box.PlaceholderText = "키 입력 (예: H7D-4K9R-6T2Y / flower)"
+	box.PlaceholderColor3 = PURPLE_UI.sub
+	box.ClearTextOnFocus = false
+	box.Text = ""
+	box.Parent = boxWrap
+
+	box.Focused:Connect(function()
+		tween(boxStr, {Color = PURPLE_UI.violet}, 0.14)
+	end)
+	box.FocusLost:Connect(function()
+		tween(boxStr, {Color = PURPLE_UI.strokeIdle}, 0.14)
+	end)
+
+	local submitBtn = Instance.new("TextButton")
+	submitBtn.Size = UDim2.new(1, -36, 0, 40)
+	submitBtn.Position = UDim2.fromOffset(18, 124)
+	submitBtn.BackgroundColor3 = PURPLE_UI.violet
+	submitBtn.BorderSizePixel = 0
+	submitBtn.Font = Enum.Font.GothamBold
+	submitBtn.TextSize = 13
+	submitBtn.TextColor3 = PURPLE_UI.text
+	submitBtn.Text = "키 확인 및 실행"
+	submitBtn.AutoButtonColor = false
+	submitBtn.Parent = card
+	Instance.new("UICorner", submitBtn).CornerRadius = UDim.new(0, 11)
+
+	local msgLbl = Instance.new("TextLabel")
+	msgLbl.Size = UDim2.new(1, -36, 0, 24)
+	msgLbl.Position = UDim2.fromOffset(18, 174)
+	msgLbl.BackgroundTransparency = 1
+	msgLbl.Font = Enum.Font.GothamBold
+	msgLbl.TextSize = 11
+	msgLbl.TextXAlignment = Enum.TextXAlignment.Left
+	msgLbl.TextColor3 = Color3.fromRGB(251, 113, 133)
+	msgLbl.Text = ""
+	msgLbl.Parent = card
+
+	local function attemptUnlock()
+		local ok, infoMsg, days = validateKey(box.Text)
+		if ok then
+			saveSavedKey(box.Text)
+			grantedDays = days
+			pillTxt.Text = "● READY"
+			pillTxt.TextColor3 = PURPLE_UI.mint
+			pillStr.Color = PURPLE_UI.mint
+			msgLbl.TextColor3 = PURPLE_UI.mint
+			msgLbl.Text = infoMsg
+			unlocked = true
+			task.delay(0.18, function()
+				if sg and sg.Parent then sg:Destroy() end
+			end)
+		else
+			msgLbl.TextColor3 = Color3.fromRGB(251, 113, 133)
+			msgLbl.Text = infoMsg
+		end
+	end
+
+	submitBtn.MouseButton1Click:Connect(attemptUnlock)
+	box.FocusLost:Connect(function(enterPressed)
+		if enterPressed then attemptUnlock() end
+	end)
+
+	while not unlocked do
+		if not sg.Parent then return false, 0 end
+		task.wait(0.05)
+	end
+	return true, grantedDays
+end
+
+local authOk, authDays = waitForValidKey()
+if not authOk then
+	warn("[KEY] 인증이 취소되었습니다.")
+	return
+end
+
+-- =========================================================
+-- [인증 완료 후 본문 스크립트 시작 - 퍼플 커스텀 UI + 캐릭터 로고]
+-- =========================================================
+local prev = getgenv().B
+if prev then
+	prev.dead = true
+	for _, k in ipairs({"stateConn", "dragConn", "dragEndConn", "guideConn"}) do
+		local c = prev[k]
+		if typeof(c) == "RBXScriptConnection" then
+			pcall(function() c:Disconnect() end)
+		end
+	end
+end
+
+local B = {
+	state = nil, internal = false, baseNamecall = nil, hookFn = nil, autoMode = false,
+	planCache = {key = "", plan = nil, version = 0}, lastStateKey = "", busy = false, autoFired = -1,
+	planBusyKey = nil, pendingShootTurn = nil, breathClock = 0,
+	autoLoopStarted = false, watchStarted = false, remote = nil, remoteName = nil, folder = nil,
+	redIdx = {3, 4}, tableMode = "lobby", ballCount = 4,
+	cfg = {version = "four", cushion = 0, guide = false, autoShoot = false},
+	R = 0.0344, W = 2.460324847228013, H = 1.1972157418589582, CONTACT_S = 0.0688,
+	stateConn = nil, dragConn = nil, dragEndConn = nil, guideConn = nil,
+	gui = nil, panel = nil, guideGui = nil, gseg = nil, guideDot2 = nil,
+	guideData = {visible = false}, dead = false, keyDays = authDays,
+}
+getgenv().B = B
+
+local RS = game:GetService("ReplicatedStorage")
+local RUN = game:GetService("RunService")
+local TE = RS:WaitForChild("Billiards"):WaitForChild("TableEvents")
+local R, W, H, D = B.R, B.W, B.H, B.CONTACT_S
+local xlo, xhi, zlo, zhi = R, W - R, R, H - R
+local Physics = require(RS.Billiards.Physics)
+local TG = require(RS.Billiards.TableGeometry)
+local BS = require(RS.Billiards.BallSimulation)
+local area = workspace:FindFirstChild("BilliardsView")
+	and workspace.BilliardsView:FindFirstChild("ViewTable")
+	and workspace.BilliardsView.ViewTable:FindFirstChild("PlayArea")
+
+local function resolveTable()
+	for _, c in ipairs(workspace:GetChildren()) do
+		if c:IsA("Folder") and c:FindFirstChild("Ball1") and c:FindFirstChild("Ball2") then
+			local n = c.Name
+			local suf = n:match("Balls(.+)$")
+			local rm = suf and TE:FindFirstChild(suf)
+			if not rm then
+				for _, cand in ipairs(TE:GetChildren()) do
+					if n:find(cand.Name, 1, true) then
+						suf = cand.Name
+						rm = cand
+						break
+					end
+				end
+			end
+			if rm then
+				local mode = rm.Name:match("^ThreeBall") and "three" or "four"
+				return {folder = c, mode = mode, remote = rm, remoteName = suf}
+			end
+		end
+	end
+	return nil
+end
+
+function B.applyTable(info)
+	B.folder = info.folder
+	B.remote = info.remote
+	B.remoteName = info.remoteName
+	B.tableMode = info.mode
+
+	local count = 0
+	for i = 1, 4 do
+		if B.folder:FindFirstChild("Ball" .. i) then count = i end
+	end
+	B.ballCount = (count > 0) and count or (info.mode == "four" and 4 or 3)
+
+	local reds = {}
+	local bestId, best = nil, -1e9
+	for i = 1, B.ballCount do
+		local p = B.folder:FindFirstChild("Ball" .. i)
+		if p and p:IsA("BasePart") then
+			local col = p.Color
+			if col.R > 0.6 and col.G < 0.4 and col.B < 0.4 then
+				reds[#reds + 1] = i
+			end
+			local sc = col.R - col.G
+			if sc > best then
+				best = sc
+				bestId = i
+			end
+		end
+	end
+
+	if info.mode == "four" then
+		B.redIdx = (#reds == 2) and reds or {3, 4}
+	else
+		B.redIdx = (#reds >= 1) and {reds[1]} or {bestId or 3}
+	end
+
+	print(("[TABLE] %s mode=%s remote=%s balls=%d red=%s"):format(
+		B.folder.Name, info.mode, B.remoteName, B.ballCount, table.concat(B.redIdx, ",")))
+end
+
+local function segDist(px, pz, ax, az, bx, bz)
+	local vx, vz = bx - ax, bz - az
+	local wx, wz = px - ax, pz - az
+	local l2 = vx * vx + vz * vz
+	local t = l2 > 1e-12 and (wx * vx + wz * vz) / l2 or 0
+	if t < 0 then t = 0 elseif t > 1 then t = 1 end
+	local dx, dz = px - (ax + vx * t), pz - (az + vz * t)
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+local function trace(Px, Pz, dx, dz, Tx, Tz, Bx, Bz)
+	local px, pz, bounces, total = Px, Pz, 0, 0
+	for _ = 1, 4 do
+		local tExit, side = math.huge, nil
+		if dx > 1e-9 then
+			local t = (xhi - px) / dx
+			if t < tExit then tExit, side = t, 1 end
+		elseif dx < -1e-9 then
+			local t = (xlo - px) / dx
+			if t < tExit then tExit, side = t, -1 end
+		end
+		if dz > 1e-9 then
+			local t = (zhi - pz) / dz
+			if t < tExit then tExit, side = t, 2 end
+		elseif dz < -1e-9 then
+			local t = (zlo - pz) / dz
+			if t < tExit then tExit, side = t, -2 end
+		end
+		if not side or tExit <= 0 or tExit == math.huge then return nil end
+
+		local wx, wz = Tx - px, Tz - pz
+		local along, perp = wx * dx + wz * dz, math.abs(wx * dz - wz * dx)
+		local tHit
+		if perp <= D and along > -D then
+			local th = along - math.sqrt(D * D - perp * perp)
+			if th >= 0 and th <= tExit then tHit = th end
+		end
+
+		if Bx then
+			local ux2, uz2 = Bx - px, Bz - pz
+			local along2, perp2 = ux2 * dx + uz2 * dz, math.abs(ux2 * dz - uz2 * dx)
+			if perp2 <= D and along2 > -D then
+				local th2 = along2 - math.sqrt(D * D - perp2 * perp2)
+				if th2 >= 0 and th2 <= tExit and (not tHit or th2 < tHit) then return nil end
+			end
+		end
+
+		if tHit then return {bounces = bounces, dist = total + tHit, perp = perp} end
+
+		px, pz = px + dx * tExit, pz + dz * tExit
+		total = total + tExit
+		if side == 1 or side == -1 then dx = -dx else dz = -dz end
+		bounces = bounces + 1
+		if bounces > 3 then return nil end
+	end
+end
+
+local function reflectSide(x, z, side)
+	if side == 1 then x = 2 * xhi - x
+	elseif side == -1 then x = 2 * xlo - x
+	elseif side == 2 then z = 2 * zhi - z
+	else z = 2 * zlo - z end
+	return x, z
+end
+
+local function nearestWall(px, pz, dx, dz)
+	local bt, bs = math.huge, nil
+	if dx > 1e-9 then
+		local t = (xhi - px) / dx
+		if t > 1e-6 and t < bt then bt, bs = t, 1 end
+	elseif dx < -1e-9 then
+		local t = (xlo - px) / dx
+		if t > 1e-6 and t < bt then bt, bs = t, -1 end
+	end
+	if dz > 1e-9 then
+		local t = (zhi - pz) / dz
+		if t > 1e-6 and t < bt then bt, bs = t, 2 end
+	elseif dz < -1e-9 then
+		local t = (zlo - pz) / dz
+		if t > 1e-6 and t < bt then bt, bs = t, -2 end
+	end
+	return bt, bs
+end
+
+function B.incomingPath(cx, cz, gx, gz, seq)
+	if #seq == 0 then return nil end
+	local ix, iz = gx, gz
+	for i = #seq, 1, -1 do ix, iz = reflectSide(ix, iz, seq[i]) end
+	local vx, vz = ix - cx, iz - cz
+	local L = math.sqrt(vx * vx + vz * vz)
+	if L < 1e-6 then return nil end
+
+	local dx, dz = vx / L, vz / L
+	local d0x, d0z = dx, dz
+	local px, pz, dist, legs = cx, cz, 0, {}
+	for i = 1, #seq do
+		local side = seq[i]
+		local nt, ns = nearestWall(px, pz, dx, dz)
+		if ns ~= side or nt == math.huge then return nil end
+		local bx, bz = px + dx * nt, pz + dz * nt
+		local okB = (side == 1 or side == -1) and (bz >= zlo - 1e-5 and bz <= zhi + 1e-5) or (bx >= xlo - 1e-5 and bx <= xhi + 1e-5)
+		if not okB then return nil end
+		legs[#legs + 1] = {px, pz, bx, bz}
+		dist = dist + nt
+		px, pz = bx, bz
+		if side == 1 or side == -1 then dx = -dx else dz = -dz end
+	end
+	local fx, fz = gx - px, gz - pz
+	local tG = fx * dx + fz * dz
+	if tG <= 1e-6 or math.abs(fx * dz - fz * dx) > 1e-3 then return nil end
+	local nt = nearestWall(px, pz, dx, dz)
+	if nt < tG - 1e-5 then return nil end
+	legs[#legs + 1] = {px, pz, gx, gz}
+	dist = dist + tG
+	return {d0x = d0x, d0z = d0z, ux = dx, uz = dz, dist = dist, legs = legs}
+end
+
+local function buildSeqs(k)
+	if k == 0 then return {{}} end
+	local out = {}
+	local sides = {1, -1, 2, -2}
+	local function rec(cur)
+		if #cur == k then
+			local a = {}
+			for i = 1, #cur do a[i] = cur[i] end
+			out[#out + 1] = a
+			return
+		end
+		for _, s in ipairs(sides) do
+			if #cur == 0 or cur[#cur] ~= s then
+				cur[#cur + 1] = s
+				rec(cur)
+				cur[#cur] = nil
+			end
+		end
+	end
+	rec({})
+	return out
+end
+
+function B.breath()
+	if os.clock() - B.breathClock >= 0.01 then
+		B.breathClock = os.clock()
+		task.wait()
+		B.breathClock = os.clock()
+	end
+end
+
+function B.simAngle(s, angle, power)
+	if not area then return false, "no area", {} end
+	local phys = Physics.ForTable(false)
+	TG.Configure(phys.Config, area)
+	local balls = {}
+	for i = 1, #s.balls do
+		local p = s.balls[i].p
+		balls[i] = phys.NewBall(i, p.X, p.Z)
+	end
+	local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
+	local cue = s.turn
+	phys.Strike(balls[cue], dir, power, 0, 0, phys.Reach(balls[cue], dir), 0)
+	local sim = BS.new(phys)
+	sim:Load({moving = true, round = 0, balls = balls, simulation = {id = -2, tick = 0, startedAt = 0}})
+	local events = {}
+	local function onContact(a, b) events[#events + 1] = {type = "contact", a = a, b = b} end
+	local function onRail(id) events[#events + 1] = {type = "rail", id = id} end
+	local ok, err = true, nil
+	local g = 0
+	while sim.moving and g < 20 do
+		g = g + 1
+		local stepOk, stepErr = pcall(function()
+			sim:Advance(1e9, 5000, onContact, onRail)
+		end)
+		if not stepOk then
+			ok, err = false, stepErr
+			break
+		end
+		B.breath()
+	end
+	return ok, err, events
+end
+
+function B.evalAngle(s, angle, power)
+	local ok, _, events = B.simAngle(s, angle, power)
+	if not ok then return nil end
+	local cue = s.turn
+	local mode = B.cfg.version
+	local targets, isT = {}, {}
+	if mode == "four" then
+		targets = {B.redIdx[1], B.redIdx[2]}
+	else
+		local red = B.redIdx[1]
+		local opp
+		for i = 1, #s.balls do
+			if i ~= cue and i ~= red then opp = i end
+		end
+		targets = {red, opp}
+	end
+	for _, id in ipairs(targets) do
+		if id then isT[id] = true end
+	end
+
+	local rails, hits, hitCount, firstContact, secondRails = 0, {}, 0, nil, nil
+	local seq = {}
+	for _, ev in ipairs(events) do
+		if ev.type == "rail" then
+			if ev.id == cue then rails = rails + 1 end
+		else
+			local o
+			if ev.a == cue then o = ev.b elseif ev.b == cue then o = ev.a end
+			if o then
+				seq[#seq + 1] = o
+				if not firstContact then firstContact = o end
+				if isT[o] and not hits[o] then
+					hits[o] = true
+					hitCount = hitCount + 1
+					if hitCount == 2 then secondRails = rails end
+				end
+			end
+		end
+	end
+
+	local okS = false
+	if hitCount >= 2 then
+		if mode == "four" then
+			okS = (firstContact == B.redIdx[1] or firstContact == B.redIdx[2]) and secondRails == B.cfg.cushion
+		else
+			okS = (firstContact == targets[1] or firstContact == targets[2]) and (secondRails or 0) >= 3
+		end
+	end
+	return {ok = okS, seq = seq, rails = secondRails or rails}
+end
+
+function B.scanBand(s, center, half, step, power)
+	local hits = {}
+	local n = math.floor(half / step + 0.5)
+	for k = -n, n do
+		local ang = center + k * step
+		local r = B.evalAngle(s, ang, power)
+		if r and r.ok then
+			hits[#hits + 1] = {k = k, angle = ang, seq = table.concat(r.seq, ",")}
+		end
+	end
+	if #hits == 0 then return nil end
+	local best, run
+	for _, a in ipairs(hits) do
+		if run and a.k == run[#run].k + 1 then
+			run[#run + 1] = a
+		else
+			run = {a}
+		end
+		if not best or #run > #best then best = run end
+	end
+	local mid = (best[1].k + best[#best].k) / 2
+	return {
+		center = center + mid * step,
+		width = (#best - 1) * step,
+		count = #best,
+		seq = best[math.ceil(#best / 2)].seq,
+	}
+end
+
+function B.refineAngle(s, plan, power)
+	local c = B.scanBand(s, plan.angle, 0.06, 0.002, power)
+	if not c then c = B.scanBand(s, plan.angle, 0.20, 0.002, power) end
+	if not c then return nil end
+	return B.scanBand(s, c.center, 0.006, 0.0005, power) or c
+end
+
+function B.planCandidates(s, totalC, k1)
+	local mode = B.cfg.version
+	local cue = s.turn
+	local C = s.balls[cue].p
+	local ccx, ccz = C.X, C.Z
+	local targPairs, blocker
+	if mode == "four" then
+		local r1, r2 = B.redIdx[1], B.redIdx[2]
+		targPairs = {{r1, r2}, {r2, r1}}
+		for i = 1, #s.balls do
+			if i ~= cue and i ~= r1 and i ~= r2 then blocker = s.balls[i].p end
+		end
+	else
+		local red = B.redIdx[1]
+		local opp
+		for i = 1, #s.balls do
+			if i ~= cue and i ~= red then opp = i end
+		end
+		if not opp then return {} end
+		targPairs = {{red, opp}, {opp, red}}
+	end
+
+	local seqs = buildSeqs(k1)
+	local N = (k1 == 0) and 1440 or 720
+	local k2 = totalC - k1
+	local out = {}
+
+	for _, pr in ipairs(targPairs) do
+		local A, T = s.balls[pr[1]].p, s.balls[pr[2]].p
+		local ax, az, tx, tz = A.X, A.Z, T.X, T.Z
+		for k = 0, N - 1 do
+			if k % 64 == 0 then B.breath() end
+			local phi = k * (2 * math.pi / N)
+			local nx, nz = math.cos(phi), math.sin(phi)
+			local gx, gz = ax - nx * D, az - nz * D
+			if gx >= xlo and gx <= xhi and gz >= zlo and gz <= zhi then
+				for si = 1, #seqs do
+					local seq = seqs[si]
+					local res
+					if k1 == 0 then
+						local vx, vz = gx - ccx, gz - ccz
+						local L = math.sqrt(vx * vx + vz * vz)
+						if L > D then
+							local ux, uz = vx / L, vz / L
+							res = {d0x = ux, d0z = uz, ux = ux, uz = uz, dist = L, legs = {{ccx, ccz, gx, gz}}}
+						end
+					else
+						res = B.incomingPath(ccx, ccz, gx, gz, seq)
+					end
+					if res then
+						local clear = true
+						for i = 1, #s.balls do
+							if i ~= cue then
+								local bp = s.balls[i].p
+								for _, leg in ipairs(res.legs) do
+									if segDist(bp.X, bp.Z, leg[1], leg[2], leg[3], leg[4]) < D - 1e-4 then
+										clear = false
+										break
+									end
+								end
+							end
+							if not clear then break end
+						end
+						if clear then
+							local vn = res.ux * nx + res.uz * nz
+							local vmin = (k1 == 0) and 0.18 or 0.10
+							if vn > vmin and vn < 0.95 then
+								local ox, oz = res.ux - vn * nx, res.uz - vn * nz
+								local oL = math.sqrt(ox * ox + oz * oz)
+								if oL > 0.15 then
+									ox, oz = ox / oL, oz / oL
+									local tr
+									if blocker then
+										tr = trace(gx, gz, ox, oz, tx, tz, blocker.X, blocker.Z)
+									else
+										tr = trace(gx, gz, ox, oz, tx, tz)
+									end
+									if tr and tr.bounces == k2 and tr.perp < D * 0.55 then
+										local q = (0.5 + 0.5 * vn) * (1 - totalC * 0.06) * (1 - math.min(res.dist + tr.dist, 8) / 28)
+										out[#out + 1] = {
+											angle = math.atan2(res.d0z, res.d0x),
+											kind = "carom" .. totalC,
+											quality = q, bounces = totalC,
+											k1 = k1, k2 = k2,
+											dist = res.dist + tr.dist,
+										}
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return out
+end
+
+function B.findPlan(s, totalC)
+	local isThree = (B.cfg.version == "three")
+	local targetW = isThree and 0.010 or 0
+	local maxDirect = isThree and 24 or 5
+	local maxBank = isThree and 0 or 3
+	local deadline = os.clock() + (isThree and 1.5 or 2.0)
+
+	local function try(cands, maxTry)
+		table.sort(cands, function(a, b) return a.quality > b.quality end)
+		local best
+		for i = 1, math.min(#cands, maxTry) do
+			if best and os.clock() > deadline then break end
+			local c = cands[i]
+			local power = math.clamp(0.58 + c.dist * 0.09 + c.bounces * 0.08, 0.6, 1.0)
+			local pick = B.refineAngle(s, c, power)
+			if pick then
+				local pack = {
+					angle = pick.center, power = power, kind = c.kind,
+					quality = c.quality, simOk = true,
+					seq = pick.seq, width = pick.width or 0,
+					k1 = c.k1, k2 = c.k2,
+				}
+				if not best or pack.width > best.width then best = pack end
+				if best.width >= targetW then return best end
+			end
+		end
+		return best
+	end
+
+	local best
+	local c0 = B.planCandidates(s, totalC, 0)
+	print(("[findPlan] total=%d k1=0 cands=%d"):format(totalC, #c0))
+	local res = try(c0, maxDirect)
+	if res then
+		best = res
+		if not isThree or best.width >= targetW then return best end
+	end
+
+	if not isThree then
+		for k1 = 1, totalC do
+			if best and os.clock() > deadline then break end
+			local cb = B.planCandidates(s, totalC, k1)
+			print(("[findPlan] total=%d k1=%d cands=%d"):format(totalC, k1, #cb))
+			res = try(cb, maxBank)
+			if res then
+				res.note = "bank" .. k1
+				if not best or res.width > best.width then best = res end
+				if best.width >= targetW then return best end
+			end
+		end
+	end
+	return best
+end
+
+function B.planKeyFor(s)
+	local totalC = (B.cfg.version == "three") and 3 or B.cfg.cushion
+	return ("%s:%s:%d"):format(tostring(s and s.turnId), B.cfg.version, totalC), totalC
+end
+
+function B.isMyTurn(s)
+	return s ~= nil and s.phase == "playing" and s.turnPlayerId == LP.UserId and not s.moving
+end
+
+function B.getReadyPlan(s)
+	s = s or B.state
+	if not B.isMyTurn(s) then return nil end
+	local key = B.planKeyFor(s)
+	local pc = B.planCache
+	if pc.version == 6 and pc.key == key then
+		if pc.plan == false or pc.plan == "pending" then return nil end
+		return pc.plan
+	end
+	return nil
+end
+
+function B.requestPlan(s)
+	s = s or B.state
+	if not B.isMyTurn(s) or not B.folder or not area then return end
+	local key, totalC = B.planKeyFor(s)
+	if B.planBusyKey == key then return end
+	if B.planCache.version == 6 and B.planCache.key == key then return end
+	B.planBusyKey = key
+	B.planCache = {key = key, plan = "pending", version = 6}
+	local version = B.cfg.version
+	task.spawn(function()
+		local t0 = os.clock()
+		local ok, res = pcall(B.findPlan, s, totalC)
+		if B.planBusyKey == key then B.planBusyKey = nil end
+		if B.planCache.key ~= key then return end
+		if not ok or not res then
+			B.planCache = {key = key, plan = false, version = 6}
+			print(("[getPlan] 실패 v=%s total=%d %s"):format(version, totalC, tostring(res)))
+			return
+		end
+		B.planCache = {key = key, plan = res, version = 6}
+		print(("[getPlan] %s[%s] angle=%.4f power=%.2f seq=%s w=%.4f k1=%d (%.2fs)"):format(
+			res.kind, tostring(res.note or "direct"), res.angle, res.power,
+			tostring(res.seq), res.width or 0, res.k1 or 0, os.clock() - t0))
+	end)
+end
+
+function B.ensurePlan(s)
+	s = s or B.state
+	if not B.isMyTurn(s) then return nil end
+	local key = B.planKeyFor(s)
+	local pc = B.planCache
+	if pc.version == 6 and pc.key == key then
+		if pc.plan == "pending" or pc.plan == false then return nil end
+		return pc.plan
+	end
+	B.requestPlan(s)
+	return nil
+end
+
+function B.simTrace(s, angle, power)
+	if not area then return nil end
+	local phys = Physics.ForTable(false)
+	TG.Configure(phys.Config, area)
+	local balls = {}
+	for i = 1, #s.balls do
+		local p = s.balls[i].p
+		balls[i] = phys.NewBall(i, p.X, p.Z)
+	end
+	local cue = s.turn
+	local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
+	phys.Strike(balls[cue], dir, power, 0, 0, phys.Reach(balls[cue], dir), 0)
+	local sim = BS.new(phys)
+	sim:Load({moving = true, round = 0, balls = balls, simulation = {id = -2, tick = 0, startedAt = 0}})
+	local sb = sim.balls
+
+	local isT = {}
+	if B.cfg.version == "four" then
+		for _, id in ipairs(B.redIdx) do if id then isT[id] = true end end
+	else
+		local red = B.redIdx[1]
+		local opp
+		for i = 1, #s.balls do
+			if i ~= cue and i ~= red then opp = i end
+		end
+		if red then isT[red] = true end
+		if opp then isT[opp] = true end
+	end
+
+	local pts = {}
+	local ghosts = {}
+	local hits, hitCount, stop = {}, 0, false
+	local firstIdx, secondIdx = nil, nil
+	local p0 = sb[cue].p
+	pts[1] = {X = p0.X, Z = p0.Z}
+
+	local function pushExact(x, z)
+		local last = pts[#pts]
+		if (x - last.X) ^ 2 + (z - last.Z) ^ 2 > 1e-10 then
+			pts[#pts + 1] = {X = x, Z = z}
+		end
+		return #pts
+	end
+
+	local function onContact(a, b)
+		local o
+		if a == cue then o = b elseif b == cue then o = a end
+		if o and isT[o] and not hits[o] then
+			hits[o] = true
+			hitCount = hitCount + 1
+			local p = sb[cue].p
+			ghosts[#ghosts + 1] = {X = p.X, Z = p.Z, id = o}
+			local idx = pushExact(p.X, p.Z)
+			if hitCount == 1 then firstIdx = idx else secondIdx = idx end
+			if hitCount >= 2 then stop = true end
+		end
+	end
+
+	local g = 0
+	while g < 3000 and not stop do
+		g = g + 1
+		phys.Step(sb, phys.Config.Step, onContact)
+		local p = sb[cue].p
+		local last = pts[#pts]
+		if (p.X - last.X) ^ 2 + (p.Z - last.Z) ^ 2 > 0.0004 then
+			pts[#pts + 1] = {X = p.X, Z = p.Z}
+		end
+		if phys.IsSettled and phys.IsSettled(sb) then break end
+	end
+	local pf = sb[cue].p
+	pushExact(pf.X, pf.Z)
+
+	local n = #pts
+	if n >= 3 then
+		local keep = {[1] = true, [n] = true}
+		local anchors = {1}
+		if firstIdx and firstIdx > 1 and firstIdx < n then
+			anchors[#anchors + 1] = firstIdx
+			keep[firstIdx] = true
+		end
+		if secondIdx and secondIdx > 1 and secondIdx < n then
+			anchors[#anchors + 1] = secondIdx
+			keep[secondIdx] = true
+		end
+		anchors[#anchors + 1] = n
+		local tol2 = 0.003 * 0.003
+		for ai = 1, #anchors - 1 do
+			local a, b = anchors[ai], anchors[ai + 1]
+			if b > a + 1 then
+				local stack = {{a, b}}
+				while #stack > 0 do
+					local seg = table.remove(stack)
+					local i, j = seg[1], seg[2]
+					if j > i + 1 then
+						local ax, az = pts[i].X, pts[i].Z
+						local vx, vz = pts[j].X - ax, pts[j].Z - az
+						local L2 = vx * vx + vz * vz
+						local md, mk = -1, nil
+						for k = i + 1, j - 1 do
+							local px, pz = pts[k].X - ax, pts[k].Z - az
+							local t = L2 > 1e-12 and (px * vx + pz * vz) / L2 or 0
+							if t < 0 then t = 0 elseif t > 1 then t = 1 end
+							local ex, ez = px - vx * t, pz - vz * t
+							local d2 = ex * ex + ez * ez
+							if d2 > md then md, mk = d2, k end
+						end
+						if mk and md > tol2 then
+							keep[mk] = true
+							stack[#stack + 1] = {i, mk}
+							stack[#stack + 1] = {mk, j}
+						end
+					end
+				end
+			end
+		end
+		local newPts, map = {}, {}
+		for i = 1, n do
+			if keep[i] then
+				newPts[#newPts + 1] = pts[i]
+				map[i] = #newPts
+			end
+		end
+		pts = newPts
+		firstIdx = firstIdx and map[firstIdx] or nil
+		secondIdx = secondIdx and map[secondIdx] or nil
+	end
+	return {pts = pts, firstIdx = firstIdx, secondIdx = secondIdx, ghosts = ghosts}
+end
+
+function B.mapBasis(s)
+	if not B.folder then return nil end
+	local bestIds, bestArea
+	for _, ids in ipairs({{1, 2, 3}, {1, 2, 4}, {2, 3, 4}}) do
+		local a, b, c = ids[1], ids[2], ids[3]
+		local pa, pb, pc = s.balls[a] and s.balls[a].p, s.balls[b] and s.balls[b].p, s.balls[c] and s.balls[c].p
+		if pa and pb and pc and B.folder:FindFirstChild("Ball" .. a) and B.folder:FindFirstChild("Ball" .. b) and B.folder:FindFirstChild("Ball" .. c) then
+			local d2x, d2z = pb.X - pa.X, pb.Z - pa.Z
+			local d3x, d3z = pc.X - pa.X, pc.Z - pa.Z
+			local area2 = math.abs(d2x * d3z - d2z * d3x)
+			if area2 > 1e-7 and (not bestArea or area2 > bestArea) then
+				bestIds, bestArea = ids, area2
+			end
+		end
+	end
+	if not bestIds then return nil end
+
+	local a, b, c = bestIds[1], bestIds[2], bestIds[3]
+	local pa, pb, pc = s.balls[a].p, s.balls[b].p, s.balls[c].p
+	local qa, qb, qc = B.folder:FindFirstChild("Ball" .. a), B.folder:FindFirstChild("Ball" .. b), B.folder:FindFirstChild("Ball" .. c)
+	local wa, wb, wc = qa.Position, qb.Position, qc.Position
+	local d2x, d2z = pb.X - pa.X, pb.Z - pa.Z
+	local d3x, d3z = pc.X - pa.X, pc.Z - pa.Z
+	local det = d2x * d3z - d2z * d3x
+	local w2, w3 = wb - wa, wc - wa
+	local U = (w2 * d3z - w3 * d2z) / det
+	local V = (w3 * d2x - w2 * d3x) / det
+	local O = wa - U * pa.X - V * pa.Z
+	return U, V, O
+end
+
+function B.emergencyPlan(s)
+	local cue = s.turn
+	local C = s.balls[cue].p
+	local best, bd
+	for _, id in ipairs(B.redIdx) do
+		local p = s.balls[id].p
+		local dx, dz = p.X - C.X, p.Z - C.Z
+		local L = math.sqrt(dx * dx + dz * dz)
+		if L > 1e-6 and (not bd or L < bd) then
+			bd = L
+			best = math.atan2(dz, dx)
+		end
+	end
+	return {angle = best or 0, power = 1.0, kind = "emergency", quality = 0, simOk = false, seq = "", width = 0}
+end
+
+function B.firePlan(plan, turnId)
+	if not B.remote then return end
+	turnId = turnId or (B.state and B.state.turnId)
+	B.internal = true
+	local ok, err = pcall(function()
+		B.remote:FireServer("aim", {pulling = true, final = true, angle = plan.angle, power = plan.power, side = 0, top = 0, elev = 0, turnId = turnId})
+		B.remote:FireServer("shoot", {angle = plan.angle, power = plan.power, side = 0, top = 0, elev = 0, turnId = turnId, impactAt = workspace:GetServerTimeNow() + 0.05})
+	end)
+	B.internal = false
+	if not ok then print("[firePlan] 오류:", err) end
+end
+
+function B.tryAutoShoot()
+	if not B.cfg.autoShoot or not B.remote or B.busy or B.internal then return end
+	local s = B.state
+	if not B.isMyTurn(s) then return end
+	if B.autoFired == s.turnId then return end
+
+	local turnId = s.turnId
+	local key = B.planKeyFor(s)
+	B.busy = true
+	B.ensurePlan(s)
+	task.spawn(function()
+		local ok, err = pcall(function()
+			local t0 = workspace:GetServerTimeNow()
+			while B.cfg.autoShoot and B.remote do
+				local st = B.state
+				if not st or st.turnId ~= turnId or not B.isMyTurn(st) then return end
+				if B.autoFired == turnId then return end
+				local plan = B.getReadyPlan(st)
+				if plan then
+					B.autoFired = turnId
+					B.firePlan(plan, turnId)
+					print(("[AUTO] fire %s angle=%.4f power=%.2f turnId=%s"):format(plan.kind, plan.angle, plan.power, tostring(turnId)))
+					return
+				end
+				local pc = B.planCache
+				if pc.version == 6 and pc.key == key and pc.plan == false then break end
+				if workspace:GetServerTimeNow() - t0 > 6 then break end
+				task.wait(0.03)
+			end
+			local s2 = B.state
+			if B.cfg.autoShoot and B.remote and s2 and s2.turnId == turnId and B.isMyTurn(s2) and B.autoFired ~= turnId then
+				local plan = B.getReadyPlan(s2) or B.emergencyPlan(s2)
+				B.autoFired = turnId
+				B.firePlan(plan, turnId)
+				print(("[AUTO] fire %s angle=%.4f power=%.2f turnId=%s"):format(plan.kind, plan.angle, plan.power, tostring(turnId)))
+			end
+		end)
+		B.busy = false
+		if not ok then print("[AUTO] 오류:", err) end
+	end)
+end
+
+function B.startListener()
+	if not B.remote then return end
+	if B.stateConn then B.stateConn:Disconnect() end
+	B.lastStateKey = ""
+	B.planCache = {key = "", plan = nil, version = 0}
+	B.planBusyKey = nil
+	B.pendingShootTurn = nil
+	B.autoFired = -1
+
+	B.stateConn = B.remote.OnClientEvent:Connect(function(msg, s)
+		if msg == "state" and typeof(s) == "table" then
+			B.state = s
+			local key = table.concat({tostring(s.turnId), tostring(s.turn), tostring(s.turnPlayerId), tostring(s.moving)}, ":")
+			if key ~= B.lastStateKey then
+				B.lastStateKey = key
+				print(("[STATE] turnId=%s turn=%s turnPlayerId=%s phase=%s moving=%s scores=%s:%s msg=%s"):format(
+					tostring(s.turnId), tostring(s.turn), tostring(s.turnPlayerId), tostring(s.phase), tostring(s.moving),
+					tostring(s.scores and s.scores[1]), tostring(s.scores and s.scores[2]), tostring(s.message)))
+			end
+			if B.isMyTurn(s) then
+				if B.autoMode or B.cfg.autoShoot or B.cfg.guide then B.ensurePlan(s) end
+				B.tryAutoShoot()
+			end
+		elseif msg == "stroke" and typeof(s) == "table" then
+			print(("[STROKE] turnId=%s angle=%.4f power=%.2f turn=%s"):format(
+				tostring(s.turnId), s.angle or 0, s.power or 0, tostring(s.turn)))
+		end
+	end)
+end
+
+function B.switchMode(mode)
+	if B.tableMode == mode and B.remote then
+		B.cfg.version = mode
+		B.planCache = {key = "", plan = nil, version = 0}
+		B.hideGuide()
+		B.refreshUI()
+		return true
+	end
+	local info = resolveTable()
+	if info and info.mode == mode then
+		B.applyTable(info)
+		B.cfg.version = mode
+		B.planCache = {key = "", plan = nil, version = 0}
+		B.state = nil
+		B.hideGuide()
+		B.startListener()
+		pcall(function() B.remote:FireServer("sync") end)
+		B.refreshUI()
+		print("[switchMode] " .. mode .. " 전환")
+		return true
+	end
+	B.cfg.version = mode
+	B.refreshUI()
+	print("[switchMode] 로비/대기 상태 — " .. mode .. " 설정 반영")
+	return false
+end
+
+local info = resolveTable()
+if info then
+	B.applyTable(info)
+	B.cfg.version = info.mode
+	B.startListener()
+else
+	B.tableMode = "lobby"
+
+end
+
+local mt = getrawmetatable(game)
+local orig = (prev and prev.baseNamecall) or getgenv().__BilliardsAutoBaseNamecall or rawget(mt, "__namecall")
+getgenv().__BilliardsAutoBaseNamecall = orig
+B.baseNamecall = orig
+B.hookFn = newcclosure(function(self, ...)
+	local method = getnamecallmethod()
+	if method == "FireServer" and B.autoMode and not B.internal and B.remoteName and typeof(self) == "Instance" and self.Name == B.remoteName then
+		local a1, a2 = ...
+		if a1 == "shoot" and typeof(a2) == "table" then
+			if B.busy then return end
+			local s = B.state
+			local turnId = a2.turnId or (s and s.turnId)
+			if not turnId or B.autoFired == turnId or B.pendingShootTurn == turnId then return end
+			local function send(plan)
+				B.autoFired = turnId
+				B.firePlan(plan, turnId)
+				print(("[HOOK] shoot -> %.4f power=%.2f (%s) turnId=%s"):format(plan.angle, plan.power, plan.kind, tostring(turnId)))
+			end
+			local ready = B.getReadyPlan(s)
+			if ready and s and s.turnId == turnId then
+				send(ready)
+				return
+			end
+			B.pendingShootTurn = turnId
+			B.ensurePlan(s)
+			task.spawn(function()
+				local ok, err = pcall(function()
+					local key = s and B.planKeyFor(s)
+					local t0 = workspace:GetServerTimeNow()
+					while B.autoMode do
+						local st = B.state
+						if not st or st.turnId ~= turnId or st.moving then return end
+						if B.autoFired == turnId then return end
+						local plan = B.getReadyPlan(st)
+						if plan then
+							send(plan)
+							return
+						end
+						local pc = B.planCache
+						if key and pc.version == 6 and pc.key == key and pc.plan == false then break end
+						if workspace:GetServerTimeNow() - t0 > 6 then break end
+						task.wait(0.03)
+					end
+					local s2 = B.state
+					if s2 and s2.turnId == turnId and B.isMyTurn(s2) and B.autoFired ~= turnId then
+						local plan = B.getReadyPlan(s2) or B.emergencyPlan(s2)
+						send(plan)
+					end
+				end)
+				if B.pendingShootTurn == turnId then B.pendingShootTurn = nil end
+				if not ok then print("[HOOK] 오류:", err) end
+			end)
+			return
+		end
+	end
+	return orig(self, ...)
+end)
+setreadonly(mt, false)
+mt.__namecall = B.hookFn
+setreadonly(mt, true)
+
+local pg = (gethui and gethui()) or LP:WaitForChild("PlayerGui")
+for _, nm in ipairs({"AutoAimUI", "BilliardsAutoPanel", "BilliardsGuideGui"}) do
+	local o = pg:FindFirstChild(nm)
+	if o then o:Destroy() end
+end
+
+local gg = Instance.new("ScreenGui")
+gg.Name = "BilliardsGuideGui"
+gg.ResetOnSpawn = false
+gg.IgnoreGuiInset = true
+gg.DisplayOrder = 10
+gg.Parent = pg
+B.guideGui = gg
+B.gseg = {}
+for i = 1, 200 do
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(.5, .5)
+	f.BackgroundColor3 = Color3.fromRGB(255, 225, 60)
+	f.BackgroundTransparency = .02
+	f.BorderSizePixel = 0
+	f.ZIndex = 2
+	f.Visible = false
+	f.Parent = gg
+	B.gseg[i] = f
+end
+B.gring = {}
+for i = 1, 2 do
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.new(.5, .5)
+	ring.BackgroundTransparency = 1
+	ring.BorderSizePixel = 0
+	ring.ZIndex = 5
+	ring.Visible = false
+	ring.Parent = gg
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = ring
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(255, 255, 255)
+	stroke.Thickness = 2.5
+	stroke.Transparency = .02
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = ring
+	B.gring[i] = ring
+end
+local dot = Instance.new("Frame")
+dot.Size = UDim2.fromOffset(7, 7)
+dot.AnchorPoint = Vector2.new(.5, .5)
+dot.BackgroundColor3 = Color3.fromRGB(90, 255, 130)
+dot.BorderSizePixel = 0
+dot.ZIndex = 6
+dot.Visible = false
+dot.Parent = gg
+Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+B.guideDot2 = dot
+
+function B.hideGuide()
+	B.guideData = {visible = false}
+	for _, f in ipairs(B.gseg) do f.Visible = false end
+	for _, r in ipairs(B.gring) do r.Visible = false end
+	dot.Visible = false
+end
+
+function B.updateGuide()
+	if B.dead or not B.cfg.guide or not B.folder or not area then B.hideGuide(); return end
+	local s = B.state
+	if not B.isMyTurn(s) or B.busy then
+		B.hideGuide()
+		return
+	end
+	local plan = B.ensurePlan(s)
+	if not plan then B.hideGuide(); return end
+	local U, V, O = B.mapBasis(s)
+	if not U then B.hideGuide(); return end
+	if not plan.traj then
+		local tok, t = pcall(B.simTrace, s, plan.angle, plan.power)
+		if not tok or not t or not t.pts or #t.pts < 2 then B.hideGuide(); return end
+		plan.traj = t
+		print(("[GUIDE] pts=%d rings=%d split=%s scale=%.3f"):format(
+			#t.pts, #t.ghosts, tostring(t.firstIdx or 0), (U.Magnitude + V.Magnitude) * 0.5))
+	end
+	local tr = plan.traj
+	local function toWorld(pt) return O + U * pt.X + V * pt.Z end
+	local wp = {}
+	for i, pt in ipairs(tr.pts) do
+		wp[i] = toWorld(pt)
+	end
+	local gw = {}
+	for i, gp in ipairs(tr.ghosts or {}) do
+		gw[i] = toWorld(gp)
+	end
+	B.guideData = {
+		visible = true, pts = wp, ghosts = gw,
+		split = tr.firstIdx or 1,
+	}
+end
+
+-- =========================================================
+-- [사진 스타일 + 보라색 배경 메인 패널]
+-- =========================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "BilliardsAutoPanel"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = pg
+B.gui = gui
+
+local FULL_H = 516
+local PANEL_W = 356
+
+local panel = Instance.new("Frame")
+panel.Size = UDim2.fromOffset(PANEL_W, FULL_H)
+panel.Position = UDim2.new(0.68, 0, 0.12, 0)
+panel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+panel.BackgroundTransparency = 0.04
+panel.BorderSizePixel = 0
+panel.ClipsDescendants = true
+panel.Parent = gui
+B.panel = panel
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 18)
+addPurpleBg(panel)
+addNeonBorder(panel, 1.7, 0.18)
+
+-- 상단 헤더 바
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(1, 0, 0, 66)
+bar.BackgroundTransparency = 1
+bar.BorderSizePixel = 0
+bar.Active = true
+bar.Parent = panel
+
+createBrandLogo(bar, 16, 14, 38)
+
+local ttl = Instance.new("TextLabel")
+ttl.Size = UDim2.new(1, -165, 0, 22)
+ttl.Position = UDim2.fromOffset(62, 14)
+ttl.BackgroundTransparency = 1
+ttl.Text = "너희당구장 헬퍼"
+ttl.Font = Enum.Font.GothamBold
+ttl.TextSize = 16
+ttl.TextColor3 = PURPLE_UI.text
+ttl.TextXAlignment = Enum.TextXAlignment.Left
+ttl.Parent = bar
+
+local subTtl = Instance.new("TextLabel")
+subTtl.Size = UDim2.new(1, -165, 0, 16)
+subTtl.Position = UDim2.fromOffset(62, 36)
+subTtl.BackgroundTransparency = 1
+subTtl.Text = "H BILLIARDS ASSIST"
+subTtl.Font = Enum.Font.GothamBold
+subTtl.TextSize = 10
+subTtl.TextColor3 = PURPLE_UI.sub
+subTtl.TextXAlignment = Enum.TextXAlignment.Left
+subTtl.Parent = bar
+
+local badgeFrame = Instance.new("Frame")
+badgeFrame.Size = UDim2.fromOffset(74, 24)
+badgeFrame.Position = UDim2.new(1, -124, 0.5, -12)
+badgeFrame.BackgroundColor3 = PURPLE_UI.card
+badgeFrame.BorderSizePixel = 0
+badgeFrame.Parent = bar
+Instance.new("UICorner", badgeFrame).CornerRadius = UDim.new(1, 0)
+local badgeStr = Instance.new("UIStroke", badgeFrame)
+badgeStr.Color = PURPLE_UI.strokeIdle
+badgeStr.Thickness = 1
+
+local badgeTxt = Instance.new("TextLabel")
+badgeTxt.Size = UDim2.fromScale(1, 1)
+badgeTxt.BackgroundTransparency = 1
+badgeTxt.Font = Enum.Font.GothamBold
+badgeTxt.TextSize = 10
+badgeTxt.TextColor3 = PURPLE_UI.mint
+badgeTxt.Text = "● LOBBY"
+badgeTxt.Parent = badgeFrame
+
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.fromOffset(28, 28)
+minBtn.Position = UDim2.new(1, -42, 0.5, -14)
+minBtn.BackgroundColor3 = PURPLE_UI.card
+minBtn.BorderSizePixel = 0
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 14
+minBtn.TextColor3 = PURPLE_UI.text
+minBtn.Text = "—"
+minBtn.AutoButtonColor = false
+minBtn.Parent = bar
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 8)
+
+local minimized = false
+minBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	minBtn.Text = minimized and "+" or "—"
+	tween(panel, {Size = UDim2.fromOffset(PANEL_W, minimized and 66 or FULL_H)}, 0.16)
+end)
+
+local function sectionHeader(barCol, titleText, y)
+	local barMark = Instance.new("Frame")
+	barMark.Size = UDim2.fromOffset(3, 12)
+	barMark.Position = UDim2.fromOffset(16, y + 2)
+	barMark.BackgroundColor3 = barCol
+	barMark.BorderSizePixel = 0
+	barMark.Parent = panel
+	Instance.new("UICorner", barMark).CornerRadius = UDim.new(1, 0)
+
+	local l = Instance.new("TextLabel")
+	l.Position = UDim2.fromOffset(25, y)
+	l.Size = UDim2.fromOffset(200, 16)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = 11
+	l.TextColor3 = PURPLE_UI.sub
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.Text = titleText
+	l.Parent = panel
+end
+
+-- [종목] 4구 / 3구 카드
+sectionHeader(PURPLE_UI.mint, "종목", 74)
+
+local function makeModeCard(x, y, w, h, ballNum, ballCol, mainStr, subStr, onClick)
+	local card = Instance.new("TextButton")
+	card.Position = UDim2.fromOffset(x, y)
+	card.Size = UDim2.fromOffset(w, h)
+	card.BackgroundColor3 = PURPLE_UI.card
+	card.BorderSizePixel = 0
+	card.Text = ""
+	card.AutoButtonColor = false
+	card.Parent = panel
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+
+	local cs = Instance.new("UIStroke", card)
+	cs.Color = PURPLE_UI.strokeIdle
+	cs.Thickness = 1.4
+
+	createBallBadge(card, ballNum, ballCol)
+
+	local t1 = Instance.new("TextLabel")
+	t1.Position = UDim2.fromOffset(56, 11)
+	t1.Size = UDim2.new(1, -64, 0, 18)
+	t1.BackgroundTransparency = 1
+	t1.Font = Enum.Font.GothamBold
+	t1.TextSize = 13
+	t1.TextColor3 = PURPLE_UI.text
+	t1.TextXAlignment = Enum.TextXAlignment.Left
+	t1.Text = mainStr
+	t1.Parent = card
+
+	local t2 = Instance.new("TextLabel")
+	t2.Position = UDim2.fromOffset(56, 30)
+	t2.Size = UDim2.new(1, -64, 0, 16)
+	t2.BackgroundTransparency = 1
+	t2.Font = Enum.Font.Gotham
+	t2.TextSize = 10
+	t2.TextColor3 = PURPLE_UI.sub
+	t2.TextXAlignment = Enum.TextXAlignment.Left
+	t2.Text = subStr
+	t2.Parent = card
+
+	card.MouseButton1Click:Connect(onClick)
+	return card, cs, t1, t2
+end
+
+local vF, vFStroke, vFTitle, vFSub = makeModeCard(16, 96, 156, 58, "4", Color3.fromRGB(220, 60, 60), "4구 게임", "자유 쿠션", function()
+	if B.cfg.version ~= "four" then B.switchMode("four") end
+end)
+local vT, vTStroke, vTTitle, vTSub = makeModeCard(184, 96, 156, 58, "3", Color3.fromRGB(59, 130, 246), "3구 게임", "3쿠션 고정", function()
+	if B.cfg.version ~= "three" then B.switchMode("three") end
+end)
+
+-- [자동화] 자동 모드 / 자동 오토 / 가이드 표시 카드
+sectionHeader(PURPLE_UI.violet, "자동화", 166)
+
+local function makeToggleCard(x, y, w, h, iconKind, iconCol, titleStr, onClick)
+	local card = Instance.new("TextButton")
+	card.Position = UDim2.fromOffset(x, y)
+	card.Size = UDim2.fromOffset(w, h)
+	card.BackgroundColor3 = PURPLE_UI.card
+	card.BorderSizePixel = 0
+	card.Text = ""
+	card.AutoButtonColor = false
+	card.Parent = panel
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 12)
+
+	local cs = Instance.new("UIStroke", card)
+	cs.Color = PURPLE_UI.strokeIdle
+	cs.Thickness = 1.2
+
+	if iconKind == "cue" then
+		createCueIcon(card, iconCol)
+	elseif iconKind == "aim" then
+		createCrosshairIcon(card, iconCol)
+	else
+		createMagnifierIcon(card, iconCol)
+	end
+
+	local t1 = Instance.new("TextLabel")
+	t1.Position = UDim2.fromOffset(58, 11)
+	t1.Size = UDim2.new(1, -86, 0, 18)
+	t1.BackgroundTransparency = 1
+	t1.Font = Enum.Font.GothamBold
+	t1.TextSize = 12
+	t1.TextColor3 = PURPLE_UI.text
+	t1.TextXAlignment = Enum.TextXAlignment.Left
+	t1.Text = titleStr
+	t1.Parent = card
+
+	local stateLbl = Instance.new("TextLabel")
+	stateLbl.Position = UDim2.fromOffset(58, 30)
+	stateLbl.Size = UDim2.new(1, -70, 0, 16)
+	stateLbl.BackgroundTransparency = 1
+	stateLbl.Font = Enum.Font.GothamBold
+	stateLbl.TextSize = 10
+	stateLbl.TextColor3 = PURPLE_UI.sub
+	stateLbl.TextXAlignment = Enum.TextXAlignment.Left
+	stateLbl.Text = "OFF"
+	stateLbl.Parent = card
+
+	local dotIndicator = Instance.new("Frame")
+	dotIndicator.Size = UDim2.fromOffset(8, 8)
+	dotIndicator.Position = UDim2.new(1, -20, 0, 16)
+	dotIndicator.BackgroundColor3 = Color3.fromRGB(92, 78, 126)
+	dotIndicator.BorderSizePixel = 0
+	dotIndicator.Parent = card
+	Instance.new("UICorner", dotIndicator).CornerRadius = UDim.new(1, 0)
+
+	card.MouseButton1Click:Connect(onClick)
+	return card, cs, stateLbl, dotIndicator
+end
+
+local aM, aMStroke, aMState, aMDot = makeToggleCard(16, 188, 156, 58, "cue", Color3.fromRGB(250, 204, 21), "자동 모드", function()
+	B.autoMode = not B.autoMode
+	B.refreshUI()
+end)
+
+local aS, aSStroke, aSState, aSDot = makeToggleCard(184, 188, 156, 58, "aim", Color3.fromRGB(192, 132, 252), "자동 오토", function()
+	B.cfg.autoShoot = not B.cfg.autoShoot
+	B.refreshUI()
+	if B.cfg.autoShoot then B.tryAutoShoot() end
+end)
+
+-- 가이드 표시 가로 카드
+local gCard = Instance.new("TextButton")
+gCard.Position = UDim2.fromOffset(16, 254)
+gCard.Size = UDim2.fromOffset(324, 54)
+gCard.BackgroundColor3 = PURPLE_UI.card
+gCard.BorderSizePixel = 0
+gCard.Text = ""
+gCard.AutoButtonColor = false
+gCard.Parent = panel
+Instance.new("UICorner", gCard).CornerRadius = UDim.new(0, 12)
+local gStroke = Instance.new("UIStroke", gCard)
+gStroke.Color = PURPLE_UI.strokeIdle
+gStroke.Thickness = 1.2
+
+createMagnifierIcon(gCard, Color3.fromRGB(74, 222, 128))
+
+local gTitle = Instance.new("TextLabel")
+gTitle.Position = UDim2.fromOffset(58, 18)
+gTitle.Size = UDim2.new(1, -130, 0, 18)
+gTitle.BackgroundTransparency = 1
+gTitle.Font = Enum.Font.GothamBold
+gTitle.TextSize = 13
+gTitle.TextColor3 = PURPLE_UI.text
+gTitle.TextXAlignment = Enum.TextXAlignment.Left
+gTitle.Text = "가이드 표시"
+gTitle.Parent = gCard
+
+local gPill = Instance.new("Frame")
+gPill.Size = UDim2.fromOffset(48, 22)
+gPill.Position = UDim2.new(1, -62, 0.5, -11)
+gPill.BackgroundColor3 = Color3.fromRGB(45, 31, 74)
+gPill.BorderSizePixel = 0
+gPill.Parent = gCard
+Instance.new("UICorner", gPill).CornerRadius = UDim.new(1, 0)
+
+local gPillTxt = Instance.new("TextLabel")
+gPillTxt.Size = UDim2.fromScale(1, 1)
+gPillTxt.BackgroundTransparency = 1
+gPillTxt.Font = Enum.Font.GothamBold
+gPillTxt.TextSize = 10
+gPillTxt.TextColor3 = PURPLE_UI.sub
+gPillTxt.Text = "OFF"
+gPillTxt.Parent = gPill
+
+gCard.MouseButton1Click:Connect(function()
+	B.cfg.guide = not B.cfg.guide
+	B.refreshUI()
+	if B.cfg.guide then B.updateGuide() else B.hideGuide() end
+end)
+
+-- [쿠션 (4구)]
+sectionHeader(PURPLE_UI.amber, "쿠션 (4구)", 320)
+local cNames = {"직접", "1쿠션", "2쿠션", "3쿠션"}
+local cBtns, cStrokes = {}, {}
+for i = 0, 3 do
+	local idx = i
+	local b = Instance.new("TextButton")
+	b.Position = UDim2.fromOffset(16 + i * 82.5, 342)
+	b.Size = UDim2.fromOffset(76.5, 42)
+	b.BackgroundColor3 = PURPLE_UI.card
+	b.BorderSizePixel = 0
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 12
+	b.TextColor3 = PURPLE_UI.text
+	b.Text = cNames[i + 1]
+	b.AutoButtonColor = false
+	b.Parent = panel
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+	local bs = Instance.new("UIStroke", b)
+	bs.Color = PURPLE_UI.strokeIdle
+	bs.Thickness = 1.3
+	b.MouseButton1Click:Connect(function()
+		if B.cfg.version ~= "four" then
+			print("[UI] 3구는 3쿠션 고정")
+			return
+		end
+		B.cfg.cushion = idx
+		B.planCache = {key = "", plan = nil, version = 0}
+		B.refreshUI()
+		if B.cfg.guide then B.hideGuide() end
+	end)
+	cBtns[i] = b
+	cStrokes[i] = bs
+end
+
+-- 하단 요약 & 상태 박스
+local sumDot = Instance.new("Frame")
+sumDot.Size = UDim2.fromOffset(8, 8)
+sumDot.Position = UDim2.fromOffset(18, 399)
+sumDot.BackgroundColor3 = PURPLE_UI.mint
+sumDot.BorderSizePixel = 0
+sumDot.Parent = panel
+Instance.new("UICorner", sumDot).CornerRadius = UDim.new(1, 0)
+
+local note = Instance.new("TextLabel")
+note.Position = UDim2.fromOffset(34, 394)
+note.Size = UDim2.fromOffset(306, 18)
+note.BackgroundTransparency = 1
+note.Font = Enum.Font.GothamBold
+note.TextSize = 12
+note.TextColor3 = PURPLE_UI.text
+note.TextXAlignment = Enum.TextXAlignment.Left
+note.Parent = panel
+
+local statusBox = Instance.new("Frame")
+statusBox.Position = UDim2.fromOffset(16, 420)
+statusBox.Size = UDim2.fromOffset(324, 78)
+statusBox.BackgroundColor3 = Color3.fromRGB(22, 14, 40)
+statusBox.BorderSizePixel = 0
+statusBox.Parent = panel
+Instance.new("UICorner", statusBox).CornerRadius = UDim.new(0, 12)
+local sbStr = Instance.new("UIStroke", statusBox)
+sbStr.Color = PURPLE_UI.strokeIdle
+sbStr.Thickness = 1
+
+local status = Instance.new("TextLabel")
+status.Position = UDim2.fromOffset(12, 10)
+status.Size = UDim2.fromOffset(300, 58)
+status.BackgroundTransparency = 1
+status.Font = Enum.Font.Code
+status.TextSize = 11
+status.TextColor3 = PURPLE_UI.mint
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.TextYAlignment = Enum.TextYAlignment.Top
+status.TextWrapped = true
+status.Parent = statusBox
+
+function B.refreshUI()
+	local isFour = (B.cfg.version == "four")
+	tween(vF, {BackgroundColor3 = isFour and PURPLE_UI.emerald or PURPLE_UI.card}, 0.14)
+	vFStroke.Color = isFour and PURPLE_UI.mint or PURPLE_UI.strokeIdle
+
+	tween(vT, {BackgroundColor3 = (not isFour) and PURPLE_UI.blue or PURPLE_UI.card}, 0.14)
+	vTStroke.Color = (not isFour) and Color3.fromRGB(96, 165, 250) or PURPLE_UI.strokeIdle
+
+	tween(aM, {BackgroundColor3 = B.autoMode and Color3.fromRGB(48, 36, 18) or PURPLE_UI.card}, 0.14)
+	aMStroke.Color = B.autoMode and Color3.fromRGB(250, 204, 21) or PURPLE_UI.strokeIdle
+	aMState.Text = B.autoMode and "ON" or "OFF"
+	aMState.TextColor3 = B.autoMode and Color3.fromRGB(250, 204, 21) or PURPLE_UI.sub
+	aMDot.BackgroundColor3 = B.autoMode and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(92, 78, 126)
+
+	tween(aS, {BackgroundColor3 = B.cfg.autoShoot and Color3.fromRGB(52, 26, 86) or PURPLE_UI.card}, 0.14)
+	aSStroke.Color = B.cfg.autoShoot and Color3.fromRGB(192, 132, 252) or PURPLE_UI.strokeIdle
+	aSState.Text = B.cfg.autoShoot and "ON" or "OFF"
+	aSState.TextColor3 = B.cfg.autoShoot and Color3.fromRGB(192, 132, 252) or PURPLE_UI.sub
+	aSDot.BackgroundColor3 = B.cfg.autoShoot and Color3.fromRGB(192, 132, 252) or Color3.fromRGB(92, 78, 126)
+
+	tween(gCard, {BackgroundColor3 = B.cfg.guide and Color3.fromRGB(20, 52, 46) or PURPLE_UI.card}, 0.14)
+	gStroke.Color = B.cfg.guide and Color3.fromRGB(74, 222, 128) or PURPLE_UI.strokeIdle
+	gPillTxt.Text = B.cfg.guide and "ON" or "OFF"
+	gPillTxt.TextColor3 = B.cfg.guide and Color3.fromRGB(74, 222, 128) or PURPLE_UI.sub
+	gPill.BackgroundColor3 = B.cfg.guide and Color3.fromRGB(22, 68, 56) or Color3.fromRGB(45, 31, 74)
+
+	for i = 0, 3 do
+		local act = (isFour and B.cfg.cushion == i) or ((not isFour) and i == 3)
+		tween(cBtns[i], {BackgroundColor3 = act and PURPLE_UI.amber or PURPLE_UI.card}, 0.14)
+		cStrokes[i].Color = act and Color3.fromRGB(251, 191, 36) or PURPLE_UI.strokeIdle
+	end
+
+	if B.tableMode == "lobby" then
+		badgeTxt.Text = "● LOBBY"
+		badgeTxt.TextColor3 = Color3.fromRGB(244, 114, 182)
+		badgeStr.Color = Color3.fromRGB(244, 114, 182)
+	else
+		badgeTxt.Text = "● READY"
+		badgeTxt.TextColor3 = PURPLE_UI.mint
+		badgeStr.Color = PURPLE_UI.mint
+	end
+
+	note.Text = (not isFour)
+		and "3구 · 3쿠션 고정 자동 조준"
+		or ("4구 · " .. cNames[B.cfg.cushion + 1] .. " 자동 조준")
+
+	local keyStr = (B.keyDays >= 99999) and "영구권" or (tostring(B.keyDays) .. "일")
+	status.Text = ("TABLE %s · %s · 키 %s\n자동모드 %s · 오토 %s · 가이드 %s"):format(
+		B.tableMode, isFour and "4구" or "3구", keyStr,
+		B.autoMode and "ON" or "OFF",
+		B.cfg.autoShoot and "ON" or "OFF",
+		B.cfg.guide and "ON" or "OFF")
+end
+B.refreshUI()
+
+local dragging, ds, sp0
+bar.InputBegan:Connect(function(inp)
+	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		ds = inp.Position
+		sp0 = panel.Position
+	end
+end)
+if B.dragEndConn then B.dragEndConn:Disconnect() end
+B.dragEndConn = UIS.InputEnded:Connect(function(inp)
+	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+if B.dragConn then B.dragConn:Disconnect() end
+B.dragConn = UIS.InputChanged:Connect(function(inp)
+	if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+		local d = inp.Position - ds
+		panel.Position = UDim2.new(sp0.X.Scale, sp0.X.Offset + d.X, sp0.Y.Scale, sp0.Y.Offset + d.Y)
+	end
+end)
+
+if B.guideConn then B.guideConn:Disconnect() end
+B.guideConn = RUN.RenderStepped:Connect(function()
+	if B.dead or not B.guideData or not B.guideData.visible or not B.cfg.guide or not B.guideData.pts then
+		for _, f in ipairs(B.gseg) do f.Visible = false end
+		for _, r in ipairs(B.gring) do r.Visible = false end
+		dot.Visible = false
+		return
+	end
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local pts = B.guideData.pts
+	local sp = {}
+	for i, w in ipairs(pts) do
+		local vp, on = cam:WorldToViewportPoint(w)
+		if on and vp.Z > 0 then sp[i] = vp end
+	end
+	local split = B.guideData.split or 1
+	local green = Color3.fromRGB(90, 255, 130)
+	local yellow = Color3.fromRGB(255, 225, 60)
+	local seg = 0
+	for i = 1, #pts - 1 do
+		local a, b = sp[i], sp[i + 1]
+		if a and b then
+			local dx, dy = b.X - a.X, b.Y - a.Y
+			local len = math.sqrt(dx * dx + dy * dy)
+			if len >= 1.2 then
+				seg = seg + 1
+				local f = B.gseg[seg]
+				if f then
+					f.Visible = true
+					f.Position = UDim2.fromOffset((a.X + b.X) * 0.5, (a.Y + b.Y) * 0.5)
+					f.Size = UDim2.fromOffset(len + 1.2, 3)
+					f.Rotation = math.deg(math.atan2(dy, dx))
+					f.BackgroundColor3 = (i < split) and green or yellow
+				end
+			end
+		end
+	end
+	for i = seg + 1, #B.gseg do B.gseg[i].Visible = false end
+
+	local ghosts = B.guideData.ghosts or {}
+	local right = cam.RightVector
+	local rpix = nil
+	for i, ring in ipairs(B.gring) do
+		local g = ghosts[i]
+		if g then
+			local vp, on = cam:WorldToViewportPoint(g)
+			if on and vp.Z > 0 then
+				if not rpix then
+					local evp, eon = cam:WorldToViewportPoint(g + right * R)
+					if eon and evp.Z > 0 then
+						rpix = math.clamp(math.sqrt((evp.X - vp.X) ^ 2 + (evp.Y - vp.Y) ^ 2), 6, 140)
+					else
+						rpix = 18
+					end
+				end
+				ring.Visible = true
+				ring.Position = UDim2.fromOffset(vp.X, vp.Y)
+				ring.Size = UDim2.fromOffset(rpix * 2, rpix * 2)
+			else
+				ring.Visible = false
+			end
+		else
+			ring.Visible = false
+		end
+	end
+
+	if sp[1] then
+		dot.Visible = true
+		dot.Position = UDim2.fromOffset(sp[1].X, sp[1].Y)
+	else
+		dot.Visible = false
+	end
+end)
+
+if not B.autoLoopStarted then
+	B.autoLoopStarted = true
+	task.spawn(function()
+		while not B.dead do
+			task.wait(0.4)
+			if B.dead then break end
+			pcall(B.tryAutoShoot)
+			pcall(B.updateGuide)
+			pcall(function()
+				if B.autoMode and B.isMyTurn(B.state) then B.ensurePlan(B.state) end
+			end)
+		end
+	end)
+end
+
+if not B.watchStarted then
+	B.watchStarted = true
+	task.spawn(function()
+		while not B.dead do
+			task.wait(2)
+			if B.dead then break end
+			pcall(function()
+				local info2 = resolveTable()
+				if info2 and (info2.remote ~= B.remote or info2.folder ~= B.folder) then
+					if not area then
+						area = workspace:FindFirstChild("BilliardsView")
+							and workspace.BilliardsView:FindFirstChild("ViewTable")
+							and workspace.BilliardsView.ViewTable:FindFirstChild("PlayArea")
+					end
+					B.applyTable(info2)
+					B.cfg.version = info2.mode
+					B.planCache = {key = "", plan = nil, version = 0}
+					B.state = nil
+					B.hideGuide()
+					B.startListener()
+					pcall(function() B.remote:FireServer("sync") end)
+					B.refreshUI()
+					print(("[WATCH] 새 테이블 재연결: %s (%s)"):format(info2.remoteName, info2.mode))
+				end
+			end)
+		end
+	end)
+end
+
+if B.remote then
+	pcall(function() B.remote:FireServer("sync") end)
+	task.wait(0.8)
+	local s = B.state
+	if s then
+		print(("READY mode=%s turnId=%s turn=%s turnPlayerId=%s me=%s phase=%s scores=%s:%s"):format(
+			B.tableMode, tostring(s.turnId), tostring(s.turn), tostring(s.turnPlayerId), tostring(LP.UserId),
+			tostring(s.phase), tostring(s.scores and s.scores[1]), tostring(s.scores and s.scores[2])))
+	else
+		print("설치 완료 — state 대기")
+	end
+else
+	print("H 너희당구장 헬퍼")
+end
