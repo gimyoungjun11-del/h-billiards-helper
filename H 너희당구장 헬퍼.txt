@@ -1,6 +1,5 @@
--- [H 너희당구장 헬퍼 · 퍼플 글래스 + 캐릭터 프로필 로고 버전]
+-- [H 너희당구장 헬퍼 · 퍼플 글래스 + 캐릭터 프로필 로고 버전 (키 시스템 제거)]
 local Players = game:GetService("Players")
-local CoreGui = game:GetService("CoreGui")
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local LP = Players.LocalPlayer
@@ -12,63 +11,6 @@ local LOGO_CONFIG = {
 	AssetId = "",
 	CustomAssetFile = "h_avatar_logo.png",
 }
-
--- 공용 마스터키 (모두 사용 가능, 9999일)
-local MASTER_KEY = "flower"
-local MASTER_DAYS = 9999
-
--- 랜덤 발급 키 목록 (1일권 10개, 7일권 10개, 30일권 10개, 영구권 10개)
-local KEY_POOL = {
-	-- 1일권 (10개)
-	["H1D-8K4M-2P9X"] = { days = 1, label = "1일권" },
-	["H1D-5N7Q-3R6T"] = { days = 1, label = "1일권" },
-	["H1D-9W2L-7V4B"] = { days = 1, label = "1일권" },
-	["H1D-4C8J-6M1K"] = { days = 1, label = "1일권" },
-	["H1D-7Z3X-9N5P"] = { days = 1, label = "1일권" },
-	["H1D-2B6V-8C4L"] = { days = 1, label = "1일권" },
-	["H1D-6Q9R-1T7Y"] = { days = 1, label = "1일권" },
-	["H1D-3M5K-4J8N"] = { days = 1, label = "1일권" },
-	["H1D-8L2P-6X9Z"] = { days = 1, label = "1일권" },
-	["H1D-5V7B-2C4M"] = { days = 1, label = "1일권" },
-
-	-- 7일권 (10개)
-	["H7D-4K9R-6T2Y"] = { days = 7, label = "7일권" },
-	["H7D-8N3P-5X1Z"] = { days = 7, label = "7일권" },
-	["H7D-2B7V-9C4L"] = { days = 7, label = "7일권" },
-	["H7D-6M1J-3K8Q"] = { days = 7, label = "7일권" },
-	["H7D-9R5T-7Y2W"] = { days = 7, label = "7일권" },
-	["H7D-3X6Z-4N8P"] = { days = 7, label = "7일권" },
-	["H7D-7C1L-2B5V"] = { days = 7, label = "7일권" },
-	["H7D-5J9K-8M3Q"] = { days = 7, label = "7일권" },
-	["H7D-1T4Y-6W2R"] = { days = 7, label = "7일권" },
-	["H7D-8Z3N-5P7X"] = { days = 7, label = "7일권" },
-
-	-- 30일권 (10개)
-	["H30-9K2M-4P7X"] = { days = 30, label = "30일권" },
-	["H30-3N6Q-8R1T"] = { days = 30, label = "30일권" },
-	["H30-7W4L-2V9B"] = { days = 30, label = "30일권" },
-	["H30-5C8J-6M3K"] = { days = 30, label = "30일권" },
-	["H30-2Z7X-9N4P"] = { days = 30, label = "30일권" },
-	["H30-8B5V-1C6L"] = { days = 30, label = "30일권" },
-	["H30-4Q9R-7T2Y"] = { days = 30, label = "30일권" },
-	["H30-6M3K-8J5N"] = { days = 30, label = "30일권" },
-	["H30-1L7P-4X9Z"] = { days = 30, label = "30일권" },
-	["H30-9V2B-5C8M"] = { days = 30, label = "30일권" },
-
-	-- 영구권 (10개)
-	["HPM-7K3M-9P2X"] = { days = 99999, label = "영구권" },
-	["HPM-4N8Q-6R1T"] = { days = 99999, label = "영구권" },
-	["HPM-2W5L-8V7B"] = { days = 99999, label = "영구권" },
-	["HPM-9C6J-3M4K"] = { days = 99999, label = "영구권" },
-	["HPM-5Z1X-7N8P"] = { days = 99999, label = "영구권" },
-	["HPM-8B4V-2C9L"] = { days = 99999, label = "영구권" },
-	["HPM-3Q7R-5T6Y"] = { days = 99999, label = "영구권" },
-	["HPM-6M2K-9J1N"] = { days = 99999, label = "영구권" },
-	["HPM-1L8P-4X5Z"] = { days = 99999, label = "영구권" },
-	["HPM-9V3B-7C2M"] = { days = 99999, label = "영구권" },
-}
-
-local SAVE_FILE = "H_Billiards_Key.txt"
 
 local PURPLE_UI = {
 	bgTop = Color3.fromRGB(36, 22, 62),
@@ -324,224 +266,8 @@ local function createBallBadge(parent, numText, ballColor)
 	return outer
 end
 
-local function normalizeKey(raw)
-	if type(raw) ~= "string" then return "" end
-	local cleaned = raw:gsub("^%s+", ""):gsub("%s+$", "")
-	if cleaned:lower() == MASTER_KEY:lower() then
-		return cleaned:lower()
-	end
-	return cleaned:upper()
-end
-
-local function validateKey(raw)
-	local k = normalizeKey(raw)
-	if k == "" then
-		return false, "키를 입력해 주세요."
-	end
-	if k == MASTER_KEY:lower() then
-		return true, ("마스터키 인증 완료 (%d일)"):format(MASTER_DAYS), MASTER_DAYS
-	end
-	local entry = KEY_POOL[k]
-	if not entry then
-		return false, "유효하지 않은 키입니다."
-	end
-	return true, ("%s 인증 완료 (%d일)"):format(entry.label, entry.days), entry.days
-end
-
-local function saveSavedKey(raw)
-	if type(writefile) == "function" then
-		pcall(writefile, SAVE_FILE, normalizeKey(raw))
-	end
-end
-
-local function loadSavedKey()
-	if type(isfile) == "function" and type(readfile) == "function" then
-		local ok, exists = pcall(isfile, SAVE_FILE)
-		if ok and exists then
-			local rok, content = pcall(readfile, SAVE_FILE)
-			if rok and type(content) == "string" and content ~= "" then
-				return content
-			end
-		end
-	end
-	return nil
-end
-
-local function waitForValidKey()
-	local saved = loadSavedKey()
-	if saved then
-		local okSaved, msgSaved, daysSaved = validateKey(saved)
-		if okSaved then
-			print(("[KEY] 저장된 키 자동 인증: %s"):format(msgSaved))
-			return true, daysSaved
-		end
-	end
-
-	local parentGui = nil
-	pcall(function() parentGui = LP:FindFirstChildOfClass("PlayerGui") end)
-	if not parentGui then parentGui = CoreGui end
-
-	local oldGate = parentGui:FindFirstChild("HBilliardsKeyGate")
-	if oldGate then oldGate:Destroy() end
-
-	local unlocked = false
-	local grantedDays = 0
-
-	local sg = Instance.new("ScreenGui")
-	sg.Name = "HBilliardsKeyGate"
-	sg.ResetOnSpawn = false
-	sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	sg.Parent = parentGui
-
-	local card = Instance.new("Frame")
-	card.Size = UDim2.fromOffset(356, 228)
-	card.Position = UDim2.new(0.5, -178, 0.5, -114)
-	card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	card.BackgroundTransparency = 0.04
-	card.BorderSizePixel = 0
-	card.Parent = sg
-	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 18)
-	addPurpleBg(card)
-	addNeonBorder(card, 1.6, 0.2)
-
-	createBrandLogo(card, 18, 16, 38)
-
-	local title = Instance.new("TextLabel")
-	title.Size = UDim2.new(1, -150, 0, 22)
-	title.Position = UDim2.fromOffset(64, 16)
-	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.GothamBold
-	title.TextSize = 16
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextColor3 = PURPLE_UI.text
-	title.Text = "너희당구장 헬퍼"
-	title.Parent = card
-
-	local sub = Instance.new("TextLabel")
-	sub.Size = UDim2.new(1, -150, 0, 16)
-	sub.Position = UDim2.fromOffset(64, 38)
-	sub.BackgroundTransparency = 1
-	sub.Font = Enum.Font.GothamBold
-	sub.TextSize = 10
-	sub.TextXAlignment = Enum.TextXAlignment.Left
-	sub.TextColor3 = PURPLE_UI.sub
-	sub.Text = "H BILLIARDS · KEY GATE"
-	sub.Parent = card
-
-	local pill = Instance.new("Frame")
-	pill.Size = UDim2.fromOffset(74, 24)
-	pill.Position = UDim2.new(1, -92, 0, 22)
-	pill.BackgroundColor3 = PURPLE_UI.card
-	pill.BorderSizePixel = 0
-	pill.Parent = card
-	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
-	local pillStr = Instance.new("UIStroke", pill)
-	pillStr.Color = PURPLE_UI.strokeIdle
-	pillStr.Thickness = 1
-	local pillTxt = Instance.new("TextLabel")
-	pillTxt.Size = UDim2.fromScale(1, 1)
-	pillTxt.BackgroundTransparency = 1
-	pillTxt.Font = Enum.Font.GothamBold
-	pillTxt.TextSize = 10
-	pillTxt.TextColor3 = PURPLE_UI.sub
-	pillTxt.Text = "● LOCKED"
-	pillTxt.Parent = pill
-
-	local boxWrap = Instance.new("Frame")
-	boxWrap.Size = UDim2.new(1, -36, 0, 42)
-	boxWrap.Position = UDim2.fromOffset(18, 72)
-	boxWrap.BackgroundColor3 = PURPLE_UI.card
-	boxWrap.BorderSizePixel = 0
-	boxWrap.Parent = card
-	Instance.new("UICorner", boxWrap).CornerRadius = UDim.new(0, 11)
-	local boxStr = Instance.new("UIStroke", boxWrap)
-	boxStr.Color = PURPLE_UI.strokeIdle
-	boxStr.Thickness = 1.2
-
-	local box = Instance.new("TextBox")
-	box.Size = UDim2.new(1, -20, 1, 0)
-	box.Position = UDim2.fromOffset(10, 0)
-	box.BackgroundTransparency = 1
-	box.Font = Enum.Font.Code
-	box.TextSize = 13
-	box.TextColor3 = PURPLE_UI.text
-	box.PlaceholderText = "키 입력 (예: H7D-4K9R-6T2Y / flower)"
-	box.PlaceholderColor3 = PURPLE_UI.sub
-	box.ClearTextOnFocus = false
-	box.Text = ""
-	box.Parent = boxWrap
-
-	box.Focused:Connect(function()
-		tween(boxStr, {Color = PURPLE_UI.violet}, 0.14)
-	end)
-	box.FocusLost:Connect(function()
-		tween(boxStr, {Color = PURPLE_UI.strokeIdle}, 0.14)
-	end)
-
-	local submitBtn = Instance.new("TextButton")
-	submitBtn.Size = UDim2.new(1, -36, 0, 40)
-	submitBtn.Position = UDim2.fromOffset(18, 124)
-	submitBtn.BackgroundColor3 = PURPLE_UI.violet
-	submitBtn.BorderSizePixel = 0
-	submitBtn.Font = Enum.Font.GothamBold
-	submitBtn.TextSize = 13
-	submitBtn.TextColor3 = PURPLE_UI.text
-	submitBtn.Text = "키 확인 및 실행"
-	submitBtn.AutoButtonColor = false
-	submitBtn.Parent = card
-	Instance.new("UICorner", submitBtn).CornerRadius = UDim.new(0, 11)
-
-	local msgLbl = Instance.new("TextLabel")
-	msgLbl.Size = UDim2.new(1, -36, 0, 24)
-	msgLbl.Position = UDim2.fromOffset(18, 174)
-	msgLbl.BackgroundTransparency = 1
-	msgLbl.Font = Enum.Font.GothamBold
-	msgLbl.TextSize = 11
-	msgLbl.TextXAlignment = Enum.TextXAlignment.Left
-	msgLbl.TextColor3 = Color3.fromRGB(251, 113, 133)
-	msgLbl.Text = ""
-	msgLbl.Parent = card
-
-	local function attemptUnlock()
-		local ok, infoMsg, days = validateKey(box.Text)
-		if ok then
-			saveSavedKey(box.Text)
-			grantedDays = days
-			pillTxt.Text = "● READY"
-			pillTxt.TextColor3 = PURPLE_UI.mint
-			pillStr.Color = PURPLE_UI.mint
-			msgLbl.TextColor3 = PURPLE_UI.mint
-			msgLbl.Text = infoMsg
-			unlocked = true
-			task.delay(0.18, function()
-				if sg and sg.Parent then sg:Destroy() end
-			end)
-		else
-			msgLbl.TextColor3 = Color3.fromRGB(251, 113, 133)
-			msgLbl.Text = infoMsg
-		end
-	end
-
-	submitBtn.MouseButton1Click:Connect(attemptUnlock)
-	box.FocusLost:Connect(function(enterPressed)
-		if enterPressed then attemptUnlock() end
-	end)
-
-	while not unlocked do
-		if not sg.Parent then return false, 0 end
-		task.wait(0.05)
-	end
-	return true, grantedDays
-end
-
-local authOk, authDays = waitForValidKey()
-if not authOk then
-	warn("[KEY] 인증이 취소되었습니다.")
-	return
-end
-
 -- =========================================================
--- [인증 완료 후 본문 스크립트 시작 - 퍼플 커스텀 UI + 캐릭터 로고]
+-- [본문 스크립트 시작 - 퍼플 커스텀 UI + 캐릭터 로고]
 -- =========================================================
 local prev = getgenv().B
 if prev then
@@ -564,7 +290,7 @@ local B = {
 	R = 0.0344, W = 2.460324847228013, H = 1.1972157418589582, CONTACT_S = 0.0688,
 	stateConn = nil, dragConn = nil, dragEndConn = nil, guideConn = nil,
 	gui = nil, panel = nil, guideGui = nil, gseg = nil, guideDot2 = nil,
-	guideData = {visible = false}, dead = false, keyDays = authDays,
+	guideData = {visible = false}, dead = false,
 }
 getgenv().B = B
 
@@ -1417,7 +1143,6 @@ if info then
 	B.startListener()
 else
 	B.tableMode = "lobby"
-
 end
 
 local mt = getrawmetatable(game)
@@ -1994,9 +1719,8 @@ function B.refreshUI()
 		and "3구 · 3쿠션 고정 자동 조준"
 		or ("4구 · " .. cNames[B.cfg.cushion + 1] .. " 자동 조준")
 
-	local keyStr = (B.keyDays >= 99999) and "영구권" or (tostring(B.keyDays) .. "일")
-	status.Text = ("TABLE %s · %s · 키 %s\n자동모드 %s · 오토 %s · 가이드 %s"):format(
-		B.tableMode, isFour and "4구" or "3구", keyStr,
+	status.Text = ("TABLE %s · %s\n자동모드 %s · 오토 %s · 가이드 %s"):format(
+		B.tableMode, isFour and "4구" or "3구",
 		B.autoMode and "ON" or "OFF",
 		B.cfg.autoShoot and "ON" or "OFF",
 		B.cfg.guide and "ON" or "OFF")
